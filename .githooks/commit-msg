@@ -1,0 +1,15 @@
+#!/bin/sh
+# Memeriksa format pesan commit (aturan di CLAUDE.md): tipe(scope): deskripsi
+first=$(head -n1 "$1")
+case "$first" in Merge*|Revert*|fixup!*|squash!*) exit 0;; esac
+if ! echo "$first" | grep -qE '^(feat|fix|test|docs|refactor|style|perf|build|ci|chore)\([a-z0-9-]+\)!?: [^A-Z].*[^.]$'; then
+  echo "Format pesan commit salah: $first" >&2
+  echo "Pakai: tipe(scope): deskripsi   contoh: feat(transaksi): tambah form catat pengeluaran" >&2
+  echo "Tipe: feat fix test docs refactor style perf build ci chore" >&2
+  exit 1
+fi
+if [ ${#first} -gt 72 ]; then
+  echo "Baris pertama lebih dari 72 karakter (${#first})." >&2
+  exit 1
+fi
+exit 0

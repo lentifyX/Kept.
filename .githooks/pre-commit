@@ -1,0 +1,35 @@
+#!/bin/sh
+# Kept: menolak berkas lokal saja dan rahasia sebelum commit (SRS 9.7, NFR-047).
+blocked='^(CLAUDE\.md|docs/audit\.md|docs/handoff\.md|docs/log-sesi\.md)$|(^|/)(SRS|SQAP)[^/]*\.(md|docx|pdf)$'
+
+staged() {
+  git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR
+}
+
+hits=$(staged | grep -iE "$blocked")
+if [ -n "$hits" ]; then
+  echo "Commit ditolak. Berkas ini hanya untuk lokal:" >&2
+  echo "$hits" | sed 's/^/  - /' >&2
+  echo "Keluarkan dengan: git restore --staged <berkas>" >&2
+  exit 1
+fi
+
+# Pemindaian pola dasar pada baris yang ditambahkan. Nilai rahasia tidak dicetak.
+pattern='eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|postgres(ql)?://[^:/@ ]+:[^@ ]+@[^ /]*supabase\.(co|com)'
+found=$(staged | while IFS= read -r f; do
+  if git diff --cached -U0 --no-color --no-ext-diff -- "$f" | grep '^+' | grep -v '^+++' | grep -Eq -e "$pattern"; then
+    printf '%s\n' "$f"
+  fi
+done)
+if [ -n "$found" ]; then
+  echo "Commit ditolak. Ada teks yang tampak seperti rahasia di:" >&2
+  echo "$found" | sed 's/^/  - /' >&2
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --redact --staged --verbose || exit 1
+else
+  echo "Catatan: gitleaks belum terpasang, hanya pola dasar yang dipindai." >&2
+fi
+exit 0

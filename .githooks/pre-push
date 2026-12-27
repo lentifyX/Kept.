@@ -1,0 +1,19 @@
+#!/bin/sh
+# Kept: menolak push yang memuat berkas lokal saja.
+blocked='^(CLAUDE\.md|docs/audit\.md|docs/handoff\.md|docs/log-sesi\.md)$|(^|/)(SRS|SQAP)[^/]*\.(md|docx|pdf)$'
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ] || ! commits=$(git rev-list "$remote_sha..$local_sha" 2>/dev/null); then
+    commits=$(git rev-list "$local_sha" --not --remotes)
+  fi
+  for c in $commits; do
+    found=$(git -c core.quotePath=false ls-tree -r --name-only "$c" | grep -iE "$blocked")
+    if [ -n "$found" ]; then
+      echo "Push ditolak: commit $c memuat berkas lokal saja:" >&2
+      echo "$found" | sed 's/^/  - /' >&2
+      exit 1
+    fi
+  done
+done
+exit 0

@@ -28,7 +28,8 @@
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
     "db:migration": "supabase migration new",
-    "prototype": "npm --prefix prototype run dev"
+    "prototype": "npm --prefix prototype run dev",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@journeyapps/wa-sqlite": "^2.0.11",
