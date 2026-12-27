@@ -21,8 +21,11 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#F4F1E9',
         theme_color: '#F4F1E9',
-        // Sementara. Pemasangan di Chrome butuh ikon persegi 192 dan 512 px (FR-055, Sprint 5).
-        icons: [{ src: 'kept-logo.png', sizes: '74x80', type: 'image/png', purpose: 'any' }],
+        // Pemasangan di Chrome butuh ikon persegi 192 dan 512 px (FR-055).
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,wasm}'],
