@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# rahasia: jangan pernah masuk repositori (NFR-047)
+.env
+.env.*
+!.env.example
+.vercel/
+
+# cadangan dan ekspor berisi data keuangan asli
+backups/
+*.dump
+kept-export-*.json
+
