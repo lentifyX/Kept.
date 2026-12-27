@@ -14,6 +14,7 @@ Butuh Node.js 24, Git, dan Docker Desktop (untuk database lokal).
 
 ```
 npm install
+npm run hooks:install
 npx playwright install chromium firefox
 cp .env.example .env.development.local
 npm run dev
@@ -65,6 +66,8 @@ Satu commit untuk satu konteks (FE, BE, QA, dokumentasi, atau chore), dengan for
 ## Aturan repositori
 
 Jangan commit rahasia (terutama kunci `service_role` Supabase), berkas `.env`, atau data keuangan asli. Kunci `service_role` juga tidak boleh masuk variabel berawalan `VITE_`; aplikasi menolaknya saat dijalankan.
+
+Hook Git di `.githooks/` memeriksa format pesan commit, menolak berkas lokal saja, dan memindai rahasia. Pasang dengan `npm run hooks:install`. [gitleaks](https://github.com/gitleaks/gitleaks) dipakai bila terpasang.
 
 ## Lisensi
 
