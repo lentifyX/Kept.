@@ -1,0 +1,13 @@
+{
+  "name": "kept-spike-excel-chart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "prove": "vite build && node prove.mjs"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "jszip": "3.10.1"
+  }
+}
