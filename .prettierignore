@@ -1,0 +1,13 @@
+dist
+dev-dist
+coverage
+playwright-report
+test-results
+package-lock.json
+prototype
+supabase/config.jsonc
+docs/SRS.md
+docs/audit.md
+docs/handoff.md
+docs/log-sesi.md
+CLAUDE.md

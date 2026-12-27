@@ -1,0 +1,7 @@
+# Akhir baris LF di repositori, apa pun sistem operasinya.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.wasm binary
