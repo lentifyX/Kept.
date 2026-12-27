@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@source not '../prototype';
+
+/* Warna dasar diambil dari prototype/src/index.css. */
+@layer base {
+  body {
+    min-width: 320px;
+    background: #f4f1e9;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+}
