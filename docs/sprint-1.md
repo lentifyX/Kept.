@@ -89,15 +89,15 @@ Tes fondasi tanpa KP Sprint 1: hak bawaan tabel dan fungsi baru tertutup (F-14),
 
 ### Desain (Figma dulu, baru kode)
 
-Prototipe sudah punya halaman depan, daftar, masuk, lupa kata sandi, email verifikasi terkirim dengan kirim ulang, dialog keluar dari semua perangkat, dan peringatan logout. Yang belum ada:
+Berkas desain: https://www.figma.com/design/rvR6gDTs5eNInGNJR6FmZZ (halaman Layar, desktop 1366 px dan mobile 390 px). Prototipe sudah punya halaman depan, daftar, masuk, lupa kata sandi, email verifikasi terkirim dengan kirim ulang, dialog keluar dari semua perangkat, dan peringatan logout. Yang belum ada:
 
-| #   | Tugas                                                                                             | Oleh | Jam | Status |
-| --- | ------------------------------------------------------------------------------------------------- | ---- | --- | ------ |
-| G1  | Halaman atur kata sandi baru dari tautan email, termasuk keadaan tautan kedaluwarsa               | D, P | 1   |        |
-| G2  | Layar unduhan data pertama dengan progres, dan pesan login ditolak saat offline di perangkat baru | D, P | 1   |        |
-| G3  | Keadaan sesi berakhir di perangkat lain: data disembunyikan, login ulang, data lokal tetap ada    | D, P | 0,5 |        |
-| G4  | Pesan percobaan login dibatasi (NFR-024) dan pesan akun belum terverifikasi                       | D, P | 0,5 |        |
-| G5  | Ganti teks "berlaku 24 jam" di layar verifikasi menjadi 1 jam (SRS v0.21)                         | D    | 0,1 |        |
+| #   | Tugas                                                                                             | Oleh | Jam | Status                                                              |
+| --- | ------------------------------------------------------------------------------------------------- | ---- | --- | ------------------------------------------------------------------- |
+| G1  | Halaman atur kata sandi baru dari tautan email, termasuk keadaan tautan kedaluwarsa               | D, P | 1   | Selesai 30-12; Figma "Kept - Sprint 1 auth", frame 6:3 sampai 6:117 |
+| G2  | Layar unduhan data pertama dengan progres, dan pesan login ditolak saat offline di perangkat baru | D, P | 1   | Selesai 30-12; frame 6:139 sampai 6:225                             |
+| G3  | Keadaan sesi berakhir di perangkat lain: data disembunyikan, login ulang, data lokal tetap ada    | D, P | 0,5 | Selesai 30-12; frame 6:265, 6:311                                   |
+| G4  | Pesan percobaan login dibatasi (NFR-024) dan pesan akun belum terverifikasi                       | D, P | 0,5 | Selesai 30-12; frame 6:345 sampai 6:482                             |
+| G5  | Ganti teks "berlaku 24 jam" di layar verifikasi menjadi 1 jam (SRS v0.21)                         | D    | 0,1 | Selesai 30-12; build prototipe lolos                                |
 
 ### Backend (Supabase: migrasi, RLS, fungsi, konfigurasi)
 
