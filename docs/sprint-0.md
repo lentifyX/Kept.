@@ -90,6 +90,8 @@ Dibawa ke Sprint 1:
 - Ganti hook dan skema spike di `Kept.` dengan migrasi, lalu tutup pendaftaran setelah akun Pemilik terverifikasi.
 - Migrasi mencabut hak `anon` secara eksplisit; pgTAP memeriksa hak akses.
 - Uang disimpan sebagai bilangan bulat dalam sen, bukan `numeric`.
+- Header keamanan di `vercel.json` (CSP, `X-Content-Type-Options`, `Referrer-Policy`) sebelum login dipakai; CSP mengizinkan alamat Supabase dan PowerSync.
+- Samakan versi Node di Vercel (26.x) dengan `.nvmrc` (24).
 
 ## Urutan
 
