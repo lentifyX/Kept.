@@ -2,14 +2,43 @@
 
 Kriteria lolos tiap butir adalah kolom "Lolos jika" di tabel SRS 9.11.
 
-| Butir | Yang dibuktikan                                            | Status                         |
-| ----- | ---------------------------------------------------------- | ------------------------------ |
-| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Belum dijalankan               |
-| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice |
-| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan               |
-| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan               |
-| 5     | Hook pembatas email dan batas percobaan login              | Belum dijalankan               |
-| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Belum dijalankan               |
+| Butir | Yang dibuktikan                                            | Status                               |
+| ----- | ---------------------------------------------------------- | ------------------------------------ |
+| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum |
+| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice       |
+| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                     |
+| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                     |
+| 5     | Hook pembatas email dan batas percobaan login              | Belum dijalankan                     |
+| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Belum dijalankan                     |
+
+## Butir 1: PowerSync dan konflik nomor versi
+
+Kode: `spikes/sync-db/`. Status: sisi database selesai; PowerSync dan uji dua browser (D1.2, D1.3, D1.5) menunggu akun PowerSync.
+
+Isi: tabel `spike_catatan` dengan `akun_id`, `dibuat_pada`, `diubah_pada`, `versi` (SRS 6.1) dan RLS per pemilik; trigger yang mewajibkan setiap ubah menaikkan versi tepat satu dan melarang pindah pemilik; RPC `spike_unggah(op, id, versi_dasar, data)` yang mengembalikan `ok`, `konflik` beserta isi server, atau `ditolak` beserta alasan, tanpa melempar galat.
+
+Jalankan ulang (Supabase lokal menyala):
+
+```
+node spikes/sync-db/apply.mjs
+npx supabase test db spikes/sync-db/tests
+```
+
+Hasil 29-12-2026, Supabase lokal (Postgres 17): 23 dari 23 tes pgTAP lolos.
+
+| Pemeriksaan                                                                       | Hasil                                                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Pengguna B tidak bisa membaca, mengubah, menghapus, atau membuat data atas nama A | Lolos                                                                     |
+| `anon` tidak punya akses                                                          | Lolos                                                                     |
+| Ubah langsung tanpa menaikkan versi, atau memindah pemilik                        | Ditolak                                                                   |
+| Dua perangkat mengubah dari versi 1: yang kedua                                   | `konflik`, isi server dikembalikan, data perangkat pertama tidak tertimpa |
+| Ubah dari versi terbaru setelah konflik                                           | Diterima                                                                  |
+| Hapus dari versi usang                                                            | `konflik`                                                                 |
+| Nama bentrok dan nominal tidak valid di tengah antrean (butir 6, sisi database)   | Ditolak beserta alasan; perubahan sesudahnya tetap diterima               |
+| Uji mutasi: pemeriksaan versi di RPC dihapus                                      | 5 tes gagal, termasuk "tidak tertimpa diam-diam"                          |
+| Uji mutasi: kebijakan RLS dibuka (`using (true)`)                                 | Tes gagal                                                                 |
+
+Belum terbukti: "kedua versi tersimpan dan tampil" di aplikasi. Server hanya mengembalikan isi server; penyimpanan konflik di perangkat (entitas Konflik, SRS 6.1) diuji di D1.5.
 
 ## Butir 2: Excel dengan grafik asli
 

@@ -38,10 +38,10 @@ P = Pemilik, C = Claude.
 
 | #    | Tugas                                                                                                   | Oleh | Jam  | Status                                                     |
 | ---- | ------------------------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------------------------- |
-| D1.1 | Butir 1: tabel uji dengan `akun_id`, nomor versi, dan RLS                                               | C    | 1    |                                                            |
+| D1.1 | Butir 1: tabel uji dengan `akun_id`, nomor versi, dan RLS                                               | C    | 1    | Selesai 29-12; 9 tes pgTAP                                 |
 | D1.2 | Butir 1: aturan sinkronisasi PowerSync per pemilik                                                      | C, P | 1    |                                                            |
 | D1.3 | Butir 1: skema SQLite lokal, koneksi, dan konektor unggah                                               | C    | 2    |                                                            |
-| D1.4 | Butir 1: RPC unggah memeriksa versi dan mengembalikan konflik                                           | C    | 1,5  |                                                            |
+| D1.4 | Butir 1: RPC unggah memeriksa versi dan mengembalikan konflik                                           | C    | 1,5  | Selesai 29-12; 14 tes pgTAP                                |
 | D1.5 | Butir 1: ubah baris sama di dua browser saat offline, online satu per satu                              | C, P | 1,5  |                                                            |
 | D4.1 | Butir 4: email verifikasi dan reset, masing-masing 3 kali                                               | P    | 0,5  |                                                            |
 | D4.2 | Butir 4: catat kotak masuk atau spam; bila gagal, coba SMTP gratis lain                                 | P    | 0,25 |                                                            |
@@ -54,7 +54,7 @@ P = Pemilik, C = Claude.
 | D6.3 | Butir 6: pulihkan ke database kosong, bandingkan jumlah baris dan saldo per metode                      | C    | 1    |                                                            |
 | D2.1 | Butir 2: cari pustaka gratis untuk grafik Excel asli di browser, offline                                | C    | 1    | Belum ada pustaka siap pakai; dua pendekatan diuji di D2.2 |
 | D2.2 | Butir 2: diagram lingkaran dan batang, buka di Excel dan LibreOffice; bila gagal, grafik sebagai gambar | C, P | 1,5  | Selesai 27-12; lolos di Excel dan LibreOffice              |
-| D7   | Catat hasil keenam butir di `docs/pembuktian-9.11.md`                                                   | C    | 0,5  | Berkas dibuat; butir 2 terisi                              |
+| D7   | Catat hasil keenam butir di `docs/pembuktian-9.11.md`                                                   | C    | 0,5  | Butir 1 (sisi database) dan 2 terisi                       |
 
 ### Mutu
 
