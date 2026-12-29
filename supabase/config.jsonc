@@ -258,7 +258,7 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -336,6 +336,13 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+    // Spike 9.11 butir 5 (spikes/auth-hook). Fungsi harus terpasang, atau semua pendaftaran lokal gagal.
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/spike_privat/sebelum_pengguna_dibuat"
+      }
+    },
     // "hook": {
     //   "before_user_created": {
     //     "enabled": true,
