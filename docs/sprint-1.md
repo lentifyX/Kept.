@@ -8,9 +8,9 @@ Selesai jika: tes RLS lintas pemilik lolos (Lampiran F), dan FR-001, FR-002, FR-
 
 P = Pemilik (keputusan, akun layanan, uji manual), D = pengembangan (kode, tes, dokumen). Semua tes ditulis sebelum kodenya (TDD). Tes fitur memakai test doubles lewat `src/services`; layanan asli hanya di tes integrasi Level 2.
 
-## Kriteria penerimaan Sprint 1
+## Kriteria penerimaan (KP) Sprint 1
 
-Usulan dari SRS, menunggu persetujuan Pemilik (A1). Kode tes: `TC-FR-xxx-nn`, `nn` sama dengan nomor KP.
+Diambil dari SRS, disetujui Pemilik 30-12-2026 (A1). Kode tes: `TC-FR-xxx-nn`, `nn` sama dengan nomor KP.
 
 | FR     | KP di Sprint 1                         | Diverifikasi menyusul                       |
 | ------ | -------------------------------------- | ------------------------------------------- |
@@ -21,9 +21,54 @@ Usulan dari SRS, menunggu persetujuan Pemilik (A1). Kode tes: `TC-FR-xxx-nn`, `n
 
 Alur dan skenario: alur 1 (daftar, verifikasi, login, unduh data); bagian keluar dari semua perangkat di alur 16; skenario browser 4 (logout menghapus data lokal, lalu login ulang). Alur 11 menunggu sinkronisasi penuh di Sprint 4.
 
-## Keputusan yang dibutuhkan
+## Kasus uji
 
-| #   | Pertanyaan                                        | Usulan                                                                                                                                                          |
+Level: L1 unit (Vitest, layanan tiruan), DB (pgTAP), L2 integrasi (Supabase lokal, email uji di port 54324), E2E (Playwright), M manual di cloud.
+
+| Kasus uji     | Yang diperiksa                                                                 | Level   |
+| ------------- | ------------------------------------------------------------------------------ | ------- |
+| TC-FR-001-01  | Belum ada akun dan email valid: akun dibuat, email verifikasi terkirim         | L2, E2E |
+| TC-FR-001-02  | Akun sudah ada: pendaftaran ditolak                                            | DB, L2  |
+| TC-FR-001-03  | Akun belum terverifikasi tidak dapat login                                     | L1, L2  |
+| TC-FR-001-04  | Kata sandi kurang dari 8 karakter ditolak                                      | L1, L2  |
+| TC-FR-001-06  | Tautan verifikasi lewat 1 jam tidak dapat dipakai                              | L2, M   |
+| TC-FR-001-07  | Email verifikasi dapat dikirim ulang                                           | L1, L2  |
+| TC-FR-001-08  | Email selain email Pemilik ditolak                                             | DB, L2  |
+| TC-FR-001-09  | Akun belum terverifikasi lebih dari 24 jam tidak menghalangi pendaftaran ulang | DB      |
+| TC-FR-001-10  | Pendaftaran tanpa nama ditolak                                                 | L1, DB  |
+| TC-FR-001-12  | Pesan penolakan sama untuk semua alasan                                        | DB, L1  |
+| TC-FR-001-13  | Nama lebih dari 50 karakter ditolak                                            | L1, DB  |
+| TC-FR-001-14  | Saat offline tidak ada akun yang dibuat                                        | L1      |
+| TC-FR-002-01  | Kredensial benar membuka aplikasi                                              | L1, E2E |
+| TC-FR-002-02  | Kredensial salah menampilkan pesan tanpa membuka data                          | L1, L2  |
+| TC-FR-002-04  | Logout mengakhiri sesi                                                         | L1, E2E |
+| TC-FR-002-05  | Login pertama menampilkan progres unduhan                                      | L1, E2E |
+| TC-FR-002-06  | Login saat offline di perangkat baru ditolak                                   | L1, E2E |
+| TC-FR-002-08  | Logout lalu login kembali: data sebelumnya tampil                              | E2E     |
+| TC-FR-002-11  | Setelah logout, data lokal terhapus                                            | L1, E2E |
+| TC-FR-002-15  | Aplikasi baru dapat dipakai setelah unduhan selesai                            | L1      |
+| TC-FR-003-01  | Email terdaftar menerima tautan pengaturan ulang                               | L2      |
+| TC-FR-003-02  | Kata sandi baru berhasil, kata sandi lama ditolak                              | L2      |
+| TC-FR-003-03  | Tautan lewat 1 jam tidak dapat dipakai                                         | L2, M   |
+| TC-FR-003-04  | Email tidak terdaftar: pesan sama, tidak ada email                             | L1, L2  |
+| TC-FR-003-05  | Kata sandi baru kurang dari 8 karakter ditolak                                 | L1, L2  |
+| TC-FR-003-06  | Setelah atur ulang, sesi di perangkat lain berakhir                            | L2      |
+| TC-FR-003-07  | Saat offline tidak ada email yang dikirim                                      | L1      |
+| TC-FR-053-01  | Perangkat lain meminta login ulang setelah token habis                         | L2, E2E |
+| TC-FR-053-02  | Data tidak tampil sebelum login ulang                                          | L1, E2E |
+| TC-FR-053-04  | Tanpa konfirmasi, tidak ada sesi yang diakhiri                                 | L1      |
+| TC-FR-053-05  | Saat offline, tindakan tidak dapat dijalankan                                  | L1      |
+| TC-FR-053-06  | Pesan bahwa perangkat hilang yang tidak pernah online tidak terjangkau         | L1      |
+| TC-NFR-046-01 | RLS aktif di setiap tabel, kebijakan hanya untuk pemilik, `anon` tanpa hak     | DB      |
+| TC-NFR-046-02 | Akun lain tidak dapat membaca atau menulis, per tabel                          | DB      |
+| TC-NFR-046-03 | Sync Streams hanya mengirim data pemilik                                       | L2 (K4) |
+| TC-NFR-049-01 | Database menolak nilai di luar batas (`pengaturan_akun`)                       | DB      |
+
+Tes fondasi tanpa KP Sprint 1: hak bawaan tabel dan fungsi baru tertutup (F-14), skema `privat` tertutup, dan penjaga versi yang dipakai deteksi konflik (FR-042, Sprint 4).
+
+## Keputusan
+
+| #   | Pertanyaan                                        | Keputusan Pemilik 30-12-2026                                                                                                                                    |
 | --- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | Tabel apa yang dibuat di Sprint 1                 | Fondasi skema dan satu tabel `pengaturan_akun` (bahasa, tema, hapus otomatis tong sampah). Tabel pos, metode, dan transaksi dibuat di Sprint 2 bersama fiturnya |
 | K2  | Pustaka routing                                   | `react-router` mode data. Halaman depan, daftar, masuk, lupa, atur kata sandi baru, dan area aplikasi butuh URL sendiri, termasuk tautan dari email             |
@@ -34,13 +79,13 @@ Alur dan skenario: alur 1 (daftar, verifikasi, login, unduh data); bagian keluar
 
 ### Persiapan
 
-| #   | Tugas                                                                                               | Oleh | Jam  | Status |
-| --- | --------------------------------------------------------------------------------------------------- | ---- | ---- | ------ |
-| A1  | Setujui KP Sprint 1 dan daftar uji di atas, atau ubah                                               | P    | 0,5  |        |
-| A2  | Jawab K1 sampai K4                                                                                  | P    | 0,25 |        |
-| A3  | Nyalakan Docker, jalankan `npm run test:db`, `npm run check`, `npm run test:e2e` sebagai titik awal | P, D | 0,25 |        |
-| A4  | Butir 3 (Sprint 0): deploy ulang PowerSync Production 3 atau 4-1-2027                               | P    | 0,25 |        |
-| A5  | Butir 3: cek status `kept-uji` mulai 7-1-2027, catat di `docs/pembuktian-9.11.md`                   | P, D | 0,25 |        |
+| #   | Tugas                                                                                               | Oleh | Jam  | Status                                         |
+| --- | --------------------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------------- |
+| A1  | Setujui KP Sprint 1 dan daftar uji di atas, atau ubah                                               | P    | 0,5  | Selesai 30-12                                  |
+| A2  | Jawab K1 sampai K4                                                                                  | P    | 0,25 | Selesai 30-12                                  |
+| A3  | Nyalakan Docker, jalankan `npm run test:db`, `npm run check`, `npm run test:e2e` sebagai titik awal | P, D | 0,25 | Selesai 30-12; test:db 1, check 8, e2e 4 lolos |
+| A4  | Butir 3 (Sprint 0): deploy ulang PowerSync Production 3 atau 4-1-2027                               | P    | 0,25 |                                                |
+| A5  | Butir 3: cek status `kept-uji` mulai 7-1-2027, catat di `docs/pembuktian-9.11.md`                   | P, D | 0,25 |                                                |
 
 ### Desain (Figma dulu, baru kode)
 
@@ -56,17 +101,17 @@ Prototipe sudah punya halaman depan, daftar, masuk, lupa kata sandi, email verif
 
 ### Backend (Supabase: migrasi, RLS, fungsi, konfigurasi)
 
-| #   | Tugas                                                                                                                                                                                                   | Oleh | Jam | Status |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | ------ |
-| BE1 | Migrasi fondasi: cabut hak bawaan `anon`, `authenticated`, `service_role` di `public` (F-14); skema `privat` untuk fungsi dan konfigurasi server                                                        | D    | 1   |        |
-| BE2 | Fungsi umum: pemicu `diubah_pada` dan nomor versi (naik tepat satu, pemilik tidak berubah), dipakai semua tabel tersinkron                                                                              | D    | 1   |        |
-| BE3 | Tabel `pengaturan_akun` dengan atribut umum (SRS 6.1), batasan nilai (NFR-049), RLS baca dan tulis hanya pemilik (NFR-046)                                                                              | D    | 1   |        |
-| BE4 | Hook Before User Created versi fitur: email Pemilik di `privat.konfigurasi`, tolak email lain, nama kosong atau lebih 50 karakter, dan akun kedua; satu respons untuk semua penolakan (FR-001, NFR-048) | D    | 1,5 |        |
-| BE5 | Penghapusan akun belum terverifikasi setelah 24 jam (FR-001), sesuai K3                                                                                                                                 | D    | 1   |        |
-| BE6 | `supabase/config.jsonc`: kata sandi minimal 8, tautan email 3600 detik, verifikasi email menyala, hook fitur terpasang, alamat tautan email untuk lokal dan Vercel                                      | D    | 0,5 |        |
-| BE7 | Sync Streams `pengaturan_akun` per pemilik, menggantikan aturan spike                                                                                                                                   | D, P | 0,5 |        |
-| BE8 | Cloud `Kept.`: hapus skema dan hook spike, pasang migrasi (`supabase db push`), isi email Pemilik di database, terapkan pengaturan BE6 di dashboard                                                     | P, D | 1   |        |
-| BE9 | Tutup pendaftaran (`enable_signup` mati) setelah akun Pemilik terverifikasi di cloud (F-15)                                                                                                             | P    | 0,1 |        |
+| #   | Tugas                                                                                                                                                                                                   | Oleh | Jam | Status        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | ------------- |
+| BE1 | Migrasi fondasi: cabut hak bawaan `anon`, `authenticated`, `service_role` di `public` (F-14); skema `privat` untuk fungsi dan konfigurasi server                                                        | D    | 1   | Selesai 30-12 |
+| BE2 | Fungsi umum: pemicu `diubah_pada` dan nomor versi (naik tepat satu, pemilik tidak berubah), dipakai semua tabel tersinkron                                                                              | D    | 1   | Selesai 30-12 |
+| BE3 | Tabel `pengaturan_akun` dengan atribut umum (SRS 6.1), batasan nilai (NFR-049), RLS baca dan tulis hanya pemilik (NFR-046)                                                                              | D    | 1   | Selesai 30-12 |
+| BE4 | Hook Before User Created versi fitur: email Pemilik di `privat.konfigurasi`, tolak email lain, nama kosong atau lebih 50 karakter, dan akun kedua; satu respons untuk semua penolakan (FR-001, NFR-048) | D    | 1,5 |               |
+| BE5 | Penghapusan akun belum terverifikasi setelah 24 jam (FR-001), sesuai K3                                                                                                                                 | D    | 1   |               |
+| BE6 | `supabase/config.jsonc`: kata sandi minimal 8, tautan email 3600 detik, verifikasi email menyala, hook fitur terpasang, alamat tautan email untuk lokal dan Vercel                                      | D    | 0,5 |               |
+| BE7 | Sync Streams `pengaturan_akun` per pemilik, menggantikan aturan spike                                                                                                                                   | D, P | 0,5 |               |
+| BE8 | Cloud `Kept.`: hapus skema dan hook spike, pasang migrasi (`supabase db push`), isi email Pemilik di database, terapkan pengaturan BE6 di dashboard                                                     | P, D | 1   |               |
+| BE9 | Tutup pendaftaran (`enable_signup` mati) setelah akun Pemilik terverifikasi di cloud (F-15)                                                                                                             | P    | 0,1 |               |
 
 ### Frontend (UI, PWA, data lokal)
 
@@ -87,16 +132,16 @@ Prototipe sudah punya halaman depan, daftar, masuk, lupa kata sandi, email verif
 
 ### Mutu (QA)
 
-| #   | Tugas                                                                                                                                                                                           | Oleh | Jam | Status |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | ------ |
-| Q1  | Daftar kasus uji `TC-FR-001-nn` sampai `TC-FR-053-nn` dari KP yang disetujui, dicatat di matriks keterlacakan SQAP                                                                              | D    | 0,5 |        |
-| Q2  | pgTAP: RLS lintas pemilik `pengaturan_akun` (baca, tambah, ubah, hapus), `anon` tanpa hak, batasan nilai, pemicu versi                                                                          | D    | 1   |        |
-| Q3  | pgTAP: hook menolak setiap alasan dengan respons sama, menerima email Pemilik, akun belum terverifikasi lebih 24 jam tidak menghalangi                                                          | D    | 1   |        |
-| Q4  | Vitest: validasi domain dan halaman dengan `AuthService` tiruan                                                                                                                                 | D    | 2   |        |
-| Q5  | Integrasi Level 2 di Supabase lokal: daftar, login sebelum verifikasi ditolak, reset lewat email uji lokal (port 54324), kata sandi pendek ditolak, keluar global mencabut token perangkat lain | D    | 2   |        |
-| Q6  | Playwright: alur 1, keluar dari semua perangkat dengan dua konteks browser, skenario browser 4                                                                                                  | D    | 2   |        |
-| Q7  | Sync Streams lintas pemilik di PowerSync Development (K4)                                                                                                                                       | D, P | 1   |        |
-| Q8  | Manual di cloud: email verifikasi dan reset dari migrasi final masuk kotak masuk; tautan lewat 1 jam ditolak                                                                                    | P    | 0,5 |        |
+| #   | Tugas                                                                                                                                                                                           | Oleh | Jam | Status                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | -------------------------------------------------------------------- |
+| Q1  | Daftar kasus uji `TC-FR-001-nn` sampai `TC-FR-053-nn` dari KP yang disetujui, dicatat di matriks keterlacakan SQAP                                                                              | D    | 0,5 | Selesai 30-12; daftar di bagian Kasus uji                            |
+| Q2  | pgTAP: RLS lintas pemilik `pengaturan_akun` (baca, tambah, ubah, hapus), `anon` tanpa hak, batasan nilai, pemicu versi                                                                          | D    | 1   | Selesai 30-12; 38 tes, uji mutasi menangkap RLS, hak anon, dan versi |
+| Q3  | pgTAP: hook menolak setiap alasan dengan respons sama, menerima email Pemilik, akun belum terverifikasi lebih 24 jam tidak menghalangi                                                          | D    | 1   |                                                                      |
+| Q4  | Vitest: validasi domain dan halaman dengan `AuthService` tiruan                                                                                                                                 | D    | 2   |                                                                      |
+| Q5  | Integrasi Level 2 di Supabase lokal: daftar, login sebelum verifikasi ditolak, reset lewat email uji lokal (port 54324), kata sandi pendek ditolak, keluar global mencabut token perangkat lain | D    | 2   |                                                                      |
+| Q6  | Playwright: alur 1, keluar dari semua perangkat dengan dua konteks browser, skenario browser 4                                                                                                  | D    | 2   |                                                                      |
+| Q7  | Sync Streams lintas pemilik di PowerSync Development (K4)                                                                                                                                       | D, P | 1   |                                                                      |
+| Q8  | Manual di cloud: email verifikasi dan reset dari migrasi final masuk kotak masuk; tautan lewat 1 jam ditolak                                                                                    | P    | 0,5 |                                                                      |
 
 ### Infrastruktur
 
