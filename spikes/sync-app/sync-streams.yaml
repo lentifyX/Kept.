@@ -1,0 +1,10 @@
+# Aturan sinkronisasi per pemilik (SRS 9.11 butir 1, NFR-046).
+# Dipasang di PowerSync: instance Development, menu Sync Streams.
+# Client Auth: JWKS URI Supabase dan JWT Audience `authenticated`; tanpa audience semua klien ditolak 401.
+config:
+  edition: 3
+
+streams:
+  spike_catatan_pemilik:
+    auto_subscribe: true
+    query: SELECT * FROM spike_catatan WHERE akun_id = auth.user_id()
