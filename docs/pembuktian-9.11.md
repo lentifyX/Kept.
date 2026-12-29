@@ -6,8 +6,8 @@ Kriteria lolos tiap butir adalah kolom "Lolos jika" di tabel SRS 9.11.
 | ----- | ---------------------------------------------------------- | --------------------------------------------------- |
 | 1     | PowerSync dengan Supabase dan konflik nomor versi          | Lolos dengan layanan asli                           |
 | 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice                      |
-| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                                    |
-| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                                    |
+| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Berjalan sejak 29-12-2026                           |
+| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Lolos, 6 dari 6 di kotak masuk; 1 temuan            |
 | 5     | Hook pembatas email dan batas percobaan login              | Lolos di lokal dan cloud; 2 temuan                  |
 | 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Antrean lolos; cadangan pulih di lokal, cloud belum |
 
@@ -92,6 +92,34 @@ Hasil 27-12-2026:
 
 Kesimpulan: lolos. Grafik sebagai gambar (cadangan di SRS 5.2) tidak diperlukan. "Dapat diedit" di LibreOffice disimpulkan dari bentuknya sebagai objek grafik yang merujuk sel; pengeditan lewat antarmuka LibreOffice belum dicoba.
 
+## Butir 3: sinkronisasi sebagai aktivitas proyek
+
+Mulai 29-12-2026 23:33 WIB. Proyek `kept-uji` (ap-southeast-1, paket Free) berisi skema `spikes/sync-db/schema.sql` tanpa data dan tanpa akun, tersambung ke PowerSync instance Production (US) dengan aturan `spikes/sync-app/sync-streams.yaml`. Satu-satunya koneksi ke database adalah replikasi PowerSync.
+
+Aturan selama uji: jangan membuka tabel, SQL Editor, atau API `kept-uji`, karena itu juga aktivitas. Status proyek dilihat dari daftar proyek saja.
+
+- 3 atau 4-1-2027: deploy ulang instance Production di PowerSync. PowerSync paket Free mematikan instance yang lebih dari 7 hari tanpa deploy atau klien, sehingga replikasi bisa berhenti sebelum hasil terlihat.
+- Mulai 7-1-2027: catat apakah `kept-uji` masih aktif atau dijeda. Apa pun hasilnya dicatat di sini.
+
+## Butir 4: email verifikasi dan reset
+
+Supabase `Kept.` memakai Gmail SMTP (`smtp.gmail.com`, port 465) dengan sandi aplikasi Pemilik. Batas kirim 30 email per jam. Pengirim dan penerima adalah alamat Gmail yang sama.
+
+```
+node spikes/auth-hook/prove-email.mjs verifikasi
+node spikes/auth-hook/prove-email.mjs reset
+```
+
+| Pemeriksaan 30-12-2026                            | Hasil                                        |
+| ------------------------------------------------- | -------------------------------------------- |
+| Permintaan ke Auth (log)                          | 6 dari 6 dijawab 200, 02:34 sampai 02:39 WIB |
+| Email verifikasi (dilihat Pemilik di Gmail)       | 3 dari 3 di kotak masuk                      |
+| Email reset kata sandi (dilihat Pemilik di Gmail) | 3 dari 3 di kotak masuk                      |
+
+Kesimpulan: lolos. Penyedia SMTP lain tidak diperlukan. Belum diuji: membuka tautannya sampai akun terverifikasi atau kata sandi berganti; itu bagian fitur Sprint 1 (FR-001, FR-003).
+
+Temuan: Supabase hanya punya satu masa berlaku untuk semua tautan email (Email OTP expiration, bawaan 1 jam). SRS v0.20 meminta tautan verifikasi 24 jam (FR-001 KP 6) dan reset 1 jam (FR-003 KP 3), sehingga keduanya tidak bisa dipenuhi bersamaan dengan pengaturan bawaan. Pilihan: 1 jam untuk keduanya (SRS diubah; pengiriman ulang sudah tersedia), atau 24 jam untuk keduanya (tautan reset lebih lama berlaku). Keputusan Pemilik 30-12-2026: 1 jam untuk keduanya (SRS v0.21).
+
 ## Butir 6: perubahan ditolak dan pemulihan cadangan
 
 Kode: `spikes/backup/`. Sisi antrean di database diuji di butir 1 (`02_unggah.test.sql`). Antrean unggah PowerSync (D6.1) lolos 29-12-2026 di `spikes/sync-app/prove.mjs`: perubahan dengan nama bentrok ditolak dengan alasan `nama_bentrok` dan isinya tersimpan di perangkat, perubahan sesudahnya tetap terunggah dan sampai di perangkat lain.
@@ -133,11 +161,11 @@ Belum terbukti: pemulihan dari cadangan proyek cloud ke proyek cloud kosong.
 
 ## Butir 5: hook pembatas pendaftaran
 
-Kode: `spikes/auth-hook/`. Status: diuji di Supabase lokal. Di proyek cloud `Kept.` (paket Free, 29-12-2026) hook tersedia dan menyala; email Pemilik belum diisi, jadi semua pendaftaran ditolak. Batas login di dashboard: 150 permintaan per 5 menit per IP (termasuk penyegaran token). Email bawaan dibatasi 2 per jam sampai SMTP sendiri dipasang. Uji lewat API cloud (`node spikes/auth-hook/prove-cloud.mjs`) 29-12-2026, dibaca dari log Auth: 3 dari 3 pendaftaran (email lain, tanpa nama, nama 51 karakter) ditolak 403 `signup_rejected`; login salah beruntun ditahan 429 `over_request_rate_limit` setelah sekitar 31 percobaan dalam beberapa detik. Pendaftaran email Pemilik di cloud belum diuji (menunggu C4).
+Kode: `spikes/auth-hook/`. Status: diuji di Supabase lokal. Di proyek cloud `Kept.` (paket Free, 29-12-2026) hook tersedia dan menyala; email Pemilik diisi 30-12-2026 langsung di database. Batas login di dashboard: 150 permintaan per 5 menit per IP (termasuk penyegaran token). Uji lewat API cloud (`node spikes/auth-hook/prove-cloud.mjs`) 29-12-2026, dibaca dari log Auth: 3 dari 3 pendaftaran (email lain, tanpa nama, nama 51 karakter) ditolak 403 `signup_rejected`; login salah beruntun ditahan 429 `over_request_rate_limit` setelah sekitar 31 percobaan dalam beberapa detik. Pendaftaran email Pemilik di cloud diterima 30-12-2026 (200, lewat `prove-email.mjs`).
 
-Isi: fungsi `spike_privat.sebelum_pengguna_dibuat` dipasang sebagai hook Before User Created (`supabase/config.jsonc`). Email Pemilik dibaca dari tabel `spike_privat.konfigurasi` yang diisi langsung di database, tidak di repo; tanpa isian, semua pendaftaran ditolak. Hook menolak email selain email Pemilik, nama kosong atau lebih dari 50 karakter, dan pendaftaran saat sudah ada akun terverifikasi atau akun belum terverifikasi yang lebih muda dari 24 jam. Semua penolakan memakai respons yang sama. Verifikasi email dinyalakan di Supabase lokal untuk uji ini.
+Isi: fungsi `spike_privat.sebelum_pengguna_dibuat` dipasang sebagai hook Before User Created. Email Pemilik dibaca dari tabel `spike_privat.konfigurasi` yang diisi langsung di database, tidak di repo; tanpa isian, semua pendaftaran ditolak. Hook menolak email selain email Pemilik, nama kosong atau lebih dari 50 karakter, dan pendaftaran saat sudah ada akun terverifikasi atau akun belum terverifikasi yang lebih muda dari 24 jam. Semua penolakan memakai respons yang sama. Verifikasi email dinyalakan di Supabase lokal untuk uji ini.
 
-Jalankan ulang (Supabase lokal menyala; mengubah `auth.users` lokal):
+Jalankan ulang (Supabase lokal menyala dengan hook dinyalakan sementara, lihat `spikes/README.md`; mengubah `auth.users` lokal):
 
 ```
 node spikes/auth-hook/apply.mjs
