@@ -2,14 +2,14 @@
 
 Kriteria lolos tiap butir adalah kolom "Lolos jika" di tabel SRS 9.11.
 
-| Butir | Yang dibuktikan                                            | Status                                  |
-| ----- | ---------------------------------------------------------- | --------------------------------------- |
-| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum    |
-| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice          |
-| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                        |
-| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                        |
-| 5     | Hook pembatas email dan batas percobaan login              | Belum dijalankan                        |
-| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Cadangan pulih; antrean PowerSync belum |
+| Butir | Yang dibuktikan                                            | Status                                     |
+| ----- | ---------------------------------------------------------- | ------------------------------------------ |
+| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum       |
+| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice             |
+| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                           |
+| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                           |
+| 5     | Hook pembatas email dan batas percobaan login              | Hook lolos di lokal; 2 temuan; cloud belum |
+| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Cadangan pulih; antrean PowerSync belum    |
 
 ## Butir 1: PowerSync dan konflik nomor versi
 
@@ -113,3 +113,32 @@ Perbaikan di `restore.mjs`: sebelum `schema.sql`, hak bawaan dicabut dengan `ALT
 Akibat untuk Sprint 1: setiap migrasi mencabut hak `anon` secara eksplisit, dan pgTAP memeriksa hak akses setiap tabel dan fungsi.
 
 Belum terbukti: pemulihan dari cadangan proyek cloud ke proyek cloud kosong.
+
+## Butir 5: hook pembatas pendaftaran
+
+Kode: `spikes/auth-hook/`. Status: diuji di Supabase lokal. Ketersediaan hook di paket gratis dan angka batas percobaan login (NFR-024) menunggu proyek cloud.
+
+Isi: fungsi `spike_privat.sebelum_pengguna_dibuat` dipasang sebagai hook Before User Created (`supabase/config.jsonc`). Email Pemilik dibaca dari tabel `spike_privat.konfigurasi` yang diisi langsung di database, tidak di repo; tanpa isian, semua pendaftaran ditolak. Hook menolak email selain email Pemilik, nama kosong atau lebih dari 50 karakter, dan pendaftaran saat sudah ada akun terverifikasi atau akun belum terverifikasi yang lebih muda dari 24 jam. Semua penolakan memakai respons yang sama. Verifikasi email dinyalakan di Supabase lokal untuk uji ini.
+
+Jalankan ulang (Supabase lokal menyala; mengubah `auth.users` lokal):
+
+```
+node spikes/auth-hook/apply.mjs
+node spikes/auth-hook/prove.mjs
+```
+
+Hasil 29-12-2026, permintaan langsung ke API Auth dengan kunci publik:
+
+| Skenario                                                                                                                 | Respons                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Email lain; email Pemilik tanpa nama; nama 51 karakter; ada akun belum terverifikasi < 24 jam; email Pemilik belum diisi | 403 `signup_rejected`, sama untuk semua                                                    |
+| Email Pemilik (huruf besar), akun lama belum terverifikasi > 24 jam                                                      | 200, akun dibuat                                                                           |
+| Email lain setelah akun ada, terverifikasi atau belum                                                                    | 403 `signup_rejected`                                                                      |
+| Masuk sebelum verifikasi                                                                                                 | 400 `email_not_confirmed`                                                                  |
+| Email Pemilik lagi, akun belum terverifikasi                                                                             | 200 (Auth mengirim ulang verifikasi; hook tidak dipanggil); 429 bila diulang terlalu cepat |
+| Email Pemilik lagi, akun terverifikasi                                                                                   | 422 `user_already_exists`                                                                  |
+| API admin dengan kunci rahasia membuat akun email lain                                                                   | 200, akun dibuat                                                                           |
+
+Temuan 1: hook hanya dipanggil saat akun baru akan dibuat. Untuk email yang sudah terdaftar, Auth menjawab sendiri (200, 422, atau 429), berbeda dari 403 untuk email lain. Siapa pun dapat mengetahui email Pemilik dan keberadaan akunnya lewat API, sehingga FR-001 KP 12 tidak terpenuhi di tingkat API. Pilihan: menutup pendaftaran (`enable_signup` mati) setelah akun Pemilik terverifikasi, sehingga semua pendaftaran mendapat respons yang sama dan dibuka lagi bila akun dihapus (FR-043); atau menerima risikonya, karena email hanya pengenal login dan percobaan login dibatasi.
+
+Temuan 2: API admin (kunci rahasia) tidak melewati hook. Kunci rahasia hanya ada di berkas env lokal (NFR-047), tetapi NFR-048 meminta server menolak email lain juga untuk permintaan langsung. Cadangan di SRS 9.11: pemicu database pada `auth.users`, yang berlaku untuk semua jalur.
