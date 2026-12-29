@@ -42,7 +42,7 @@ P = Pemilik, C = Claude.
 | D1.2 | Butir 1: aturan sinkronisasi PowerSync per pemilik                                                      | C, P | 1    |                                                            |
 | D1.3 | Butir 1: skema SQLite lokal, koneksi, dan konektor unggah                                               | C    | 2    |                                                            |
 | D1.4 | Butir 1: RPC unggah memeriksa versi dan mengembalikan konflik                                           | C    | 1,5  |                                                            |
-| D1.5 | Butir 1: ubah baris sama di dua browser saat offline, online satu per satu                              | C, P | 1,5  | Excel lolos; LibreOffice belum diuji                       |
+| D1.5 | Butir 1: ubah baris sama di dua browser saat offline, online satu per satu                              | C, P | 1,5  | Selesai 27-12; lolos di Excel dan LibreOffice              |
 | D4.1 | Butir 4: email verifikasi dan reset, masing-masing 3 kali                                               | P    | 0,5  |                                                            |
 | D4.2 | Butir 4: catat kotak masuk atau spam; bila gagal, coba SMTP gratis lain                                 | P    | 0,25 |                                                            |
 | D5.1 | Butir 5: hook pembatas email; periksa tersedia di paket gratis                                          | C, P | 1    |                                                            |
