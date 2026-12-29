@@ -2,18 +2,18 @@
 
 Kriteria lolos tiap butir adalah kolom "Lolos jika" di tabel SRS 9.11.
 
-| Butir | Yang dibuktikan                                            | Status                                     |
-| ----- | ---------------------------------------------------------- | ------------------------------------------ |
-| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum       |
-| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice             |
-| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                           |
-| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                           |
-| 5     | Hook pembatas email dan batas percobaan login              | Hook lolos di lokal; 2 temuan; cloud belum |
-| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Cadangan pulih; antrean PowerSync belum    |
+| Butir | Yang dibuktikan                                            | Status                                              |
+| ----- | ---------------------------------------------------------- | --------------------------------------------------- |
+| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Lolos dengan layanan asli                           |
+| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice                      |
+| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                                    |
+| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                                    |
+| 5     | Hook pembatas email dan batas percobaan login              | Lolos di lokal dan cloud; 2 temuan                  |
+| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Antrean lolos; cadangan pulih di lokal, cloud belum |
 
 ## Butir 1: PowerSync dan konflik nomor versi
 
-Kode: `spikes/sync-db/`. Status: sisi database selesai; PowerSync dan uji dua browser (D1.2, D1.3, D1.5) menunggu akun PowerSync.
+Kode: `spikes/sync-db/`. Status: lolos 29-12-2026. Sisi database diuji dengan pgTAP; uji dua browser dengan Supabase dan PowerSync asli (D1.5) lolos.
 
 Isi: tabel `spike_catatan` dengan `akun_id`, `dibuat_pada`, `diubah_pada`, `versi` (SRS 6.1) dan RLS per pemilik; trigger yang mewajibkan setiap ubah menaikkan versi tepat satu dan melarang pindah pemilik; RPC `spike_unggah(op, id, versi_dasar, data)` yang mengembalikan `ok`, `konflik` beserta isi server, atau `ditolak` beserta alasan, tanpa melempar galat.
 
@@ -38,7 +38,24 @@ Hasil 29-12-2026, Supabase lokal (Postgres 17): 23 dari 23 tes pgTAP lolos.
 | Uji mutasi: pemeriksaan versi di RPC dihapus                                      | 5 tes gagal, termasuk "tidak tertimpa diam-diam"                          |
 | Uji mutasi: kebijakan RLS dibuka (`using (true)`)                                 | Tes gagal                                                                 |
 
-Belum terbukti: "kedua versi tersimpan dan tampil" di aplikasi. Server hanya mengembalikan isi server; penyimpanan konflik di perangkat (entitas Konflik, SRS 6.1) diuji di D1.5.
+Server hanya mengembalikan isi server; penyimpanan kedua versi di perangkat (entitas Konflik, SRS 6.1) dibuktikan di D1.5, lihat bagian berikut.
+
+### Sisi PowerSync
+
+Kode: `spikes/sync-app/`. PowerSync instance Development (JP) tersambung ke `Kept.` (ap-southeast-1) lewat role replikasi khusus yang hanya membaca `spike_catatan`. Singapura tidak tersedia di PowerSync. Skema `spikes/sync-db/schema.sql` dipasang di `Kept.`; RLS aktif dan `anon` tanpa hak.
+
+Versi sebelum diubah (`trackPrevious`) dikirim sebagai versi dasar. Perubahan yang konflik atau ditolak disimpan di tabel lokal `konflik` dan `ditolak` sebelum antrean dilanjutkan. Gangguan jaringan tidak dianggap penolakan.
+
+Jalankan (butuh `.env.cloud.local` dan `.env.spike.local` berisi dua akun uji):
+
+```
+node spikes/sync-app/prove.mjs
+```
+
+| Pemeriksaan 29-12-2026                                                        | Hasil             |
+| ----------------------------------------------------------------------------- | ----------------- |
+| Sync Streams per pemilik ter-deploy dan aktif                                 | Lolos             |
+| Dua browser dengan layanan asli (D1.5, D6.1), 22:45 WIB, Chromium dan Firefox | Lolos, 11 dari 11 |
 
 ## Butir 2: Excel dengan grafik asli
 
@@ -77,7 +94,7 @@ Kesimpulan: lolos. Grafik sebagai gambar (cadangan di SRS 5.2) tidak diperlukan.
 
 ## Butir 6: perubahan ditolak dan pemulihan cadangan
 
-Kode: `spikes/backup/`. Sisi antrean di database diuji di butir 1 (`02_unggah.test.sql`). Antrean unggah PowerSync (D6.1) menunggu akun PowerSync.
+Kode: `spikes/backup/`. Sisi antrean di database diuji di butir 1 (`02_unggah.test.sql`). Antrean unggah PowerSync (D6.1) lolos 29-12-2026 di `spikes/sync-app/prove.mjs`: perubahan dengan nama bentrok ditolak dengan alasan `nama_bentrok` dan isinya tersimpan di perangkat, perubahan sesudahnya tetap terunggah dan sampai di perangkat lain.
 
 Cadangan (`backup.mjs`): `supabase db dump` menulis `roles.sql`, `schema.sql`, dan `data.sql` ke `backups/<waktu>/`, ditambah `manifest.json` berisi ringkasan isi. Bawaan Supabase lokal; untuk cloud, isi `KEPT_DB_URL` di berkas env lokal. CLI dipanggil tanpa shell agar URL berisi kata sandi tidak ditafsirkan ulang.
 
@@ -116,7 +133,7 @@ Belum terbukti: pemulihan dari cadangan proyek cloud ke proyek cloud kosong.
 
 ## Butir 5: hook pembatas pendaftaran
 
-Kode: `spikes/auth-hook/`. Status: diuji di Supabase lokal. Ketersediaan hook di paket gratis dan angka batas percobaan login (NFR-024) menunggu proyek cloud.
+Kode: `spikes/auth-hook/`. Status: diuji di Supabase lokal. Di proyek cloud `Kept.` (paket Free, 29-12-2026) hook tersedia dan menyala; email Pemilik belum diisi, jadi semua pendaftaran ditolak. Batas login di dashboard: 150 permintaan per 5 menit per IP (termasuk penyegaran token). Email bawaan dibatasi 2 per jam sampai SMTP sendiri dipasang. Uji lewat API cloud (`node spikes/auth-hook/prove-cloud.mjs`) 29-12-2026, dibaca dari log Auth: 3 dari 3 pendaftaran (email lain, tanpa nama, nama 51 karakter) ditolak 403 `signup_rejected`; login salah beruntun ditahan 429 `over_request_rate_limit` setelah sekitar 31 percobaan dalam beberapa detik. Pendaftaran email Pemilik di cloud belum diuji (menunggu C4).
 
 Isi: fungsi `spike_privat.sebelum_pengguna_dibuat` dipasang sebagai hook Before User Created (`supabase/config.jsonc`). Email Pemilik dibaca dari tabel `spike_privat.konfigurasi` yang diisi langsung di database, tidak di repo; tanpa isian, semua pendaftaran ditolak. Hook menolak email selain email Pemilik, nama kosong atau lebih dari 50 karakter, dan pendaftaran saat sudah ada akun terverifikasi atau akun belum terverifikasi yang lebih muda dari 24 jam. Semua penolakan memakai respons yang sama. Verifikasi email dinyalakan di Supabase lokal untuk uji ini.
 
