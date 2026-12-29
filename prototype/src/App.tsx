@@ -101,7 +101,7 @@ const AUTH_EN: Record<string, string> = {
  "Buat akun prototype →": "Create a prototype account →",
  "Frontend prototype aplikasi web": "Web app frontend prototype",
  "Periksa email kamu": "Check your email",
- "Kami mengirim tautan verifikasi yang berlaku 24 jam. Akun baru dapat dipakai setelah diverifikasi.": "We sent a verification link valid for 24 hours. The account works after you verify it.",
+ "Kami mengirim tautan verifikasi yang berlaku 1 jam. Akun baru dapat dipakai setelah diverifikasi.": "We sent a verification link valid for 1 hour. The account works after you verify it.",
  "Email verifikasi dikirim ulang (simulasi).": "Verification email sent again (simulation).",
  "Saya sudah verifikasi (simulasi)": "I have verified (simulation)",
  "Kirim ulang email": "Resend email",
@@ -1402,7 +1402,7 @@ function AuthPrototype({ onEnter, lang, onLang }: { onEnter: (name: string) => v
     <div className="grid min-h-screen place-items-center bg-[#F4F1E9] p-5 text-[#173F32]">
       <div className="w-full max-w-md rounded-3xl bg-white p-8">
         <h1 className="text-2xl font-bold">Periksa email kamu</h1>
-        <p className="mt-3 text-sm leading-6 text-[#173F32]/80">Kami mengirim tautan verifikasi yang berlaku 24 jam. Akun baru dapat dipakai setelah diverifikasi.</p>
+        <p className="mt-3 text-sm leading-6 text-[#173F32]/80">Kami mengirim tautan verifikasi yang berlaku 1 jam. Akun baru dapat dipakai setelah diverifikasi.</p>
         {resent&&<p role="status" className="mt-3 rounded-xl bg-[#e5f3e9] p-3 text-sm">Email verifikasi dikirim ulang (simulasi).</p>}
         <button onClick={()=>onEnter(verifying)} className="mt-6 w-full rounded-xl bg-[#173F32] p-3.5 text-sm font-semibold text-[#F4F1E9]">Saya sudah verifikasi (simulasi)</button>
         <button onClick={()=>setResent(true)} className="mt-3 w-full rounded-xl border border-[#173F32]/30 p-3.5 text-sm font-semibold">Kirim ulang email</button>
