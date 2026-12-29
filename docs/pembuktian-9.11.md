@@ -2,14 +2,14 @@
 
 Kriteria lolos tiap butir adalah kolom "Lolos jika" di tabel SRS 9.11.
 
-| Butir | Yang dibuktikan                                            | Status                               |
-| ----- | ---------------------------------------------------------- | ------------------------------------ |
-| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum |
-| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice       |
-| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                     |
-| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                     |
-| 5     | Hook pembatas email dan batas percobaan login              | Belum dijalankan                     |
-| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Belum dijalankan                     |
+| Butir | Yang dibuktikan                                            | Status                                  |
+| ----- | ---------------------------------------------------------- | --------------------------------------- |
+| 1     | PowerSync dengan Supabase dan konflik nomor versi          | Sisi database lolos; PowerSync belum    |
+| 2     | Ekspor Excel dengan grafik asli, offline, pustaka gratis   | Lolos di Excel dan LibreOffice          |
+| 3     | Sinkronisasi dihitung sebagai aktivitas proyek             | Belum dijalankan                        |
+| 4     | Email Gmail SMTP sampai ke kotak masuk                     | Belum dijalankan                        |
+| 5     | Hook pembatas email dan batas percobaan login              | Belum dijalankan                        |
+| 6     | Perubahan ditolak tidak memacetkan antrean; cadangan pulih | Cadangan pulih; antrean PowerSync belum |
 
 ## Butir 1: PowerSync dan konflik nomor versi
 
@@ -74,3 +74,42 @@ Hasil 27-12-2026:
 | Tampilan di LibreOffice (ekspor PDF)                    | Kedua grafik tampil; persen sesuai data (44,6%)                                                  |
 
 Kesimpulan: lolos. Grafik sebagai gambar (cadangan di SRS 5.2) tidak diperlukan. "Dapat diedit" di LibreOffice disimpulkan dari bentuknya sebagai objek grafik yang merujuk sel; pengeditan lewat antarmuka LibreOffice belum dicoba.
+
+## Butir 6: perubahan ditolak dan pemulihan cadangan
+
+Kode: `spikes/backup/`. Sisi antrean di database diuji di butir 1 (`02_unggah.test.sql`). Antrean unggah PowerSync (D6.1) menunggu akun PowerSync.
+
+Cadangan (`backup.mjs`): `supabase db dump` menulis `roles.sql`, `schema.sql`, dan `data.sql` ke `backups/<waktu>/`, ditambah `manifest.json` berisi ringkasan isi. Bawaan Supabase lokal; untuk cloud, isi `KEPT_DB_URL` di berkas env lokal. CLI dipanggil tanpa shell agar URL berisi kata sandi tidak ditafsirkan ulang.
+
+Pemulihan (`restore.mjs`, hanya Supabase lokal): `supabase db reset`, lalu ketiga berkas dimuat dalam satu transaksi dengan trigger dimatikan, lalu dibandingkan dengan `manifest.json`.
+
+Jalankan ulang (Supabase lokal menyala; `restore.mjs` menghapus isi database lokal):
+
+```
+node spikes/sync-db/apply.mjs
+node spikes/backup/seed.mjs
+node spikes/backup/backup.mjs
+node spikes/backup/restore.mjs
+```
+
+Hasil 29-12-2026, data sintetis 2 akun dan 600 catatan:
+
+| Pemeriksaan                                       | Hasil                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| Isi cadangan                                      | `auth.users`, tabel, fungsi, trigger, kebijakan RLS, dan GRANT ikut |
+| Database kosong setelah reset                     | Ya                                                                  |
+| Jumlah akun dan catatan                           | Sama (2 dan 600)                                                    |
+| Saldo per akun per metode                         | Sama (6 kelompok)                                                   |
+| Sidik md5 seluruh baris, termasuk versi dan waktu | Sama                                                                |
+| RLS aktif dan jumlah kebijakan                    | Sama                                                                |
+| Hak akses, percobaan pertama                      | **Beda**: `anon` mendapat SELECT pada tabel dan EXECUTE pada RPC    |
+| Hak akses, setelah perbaikan                      | Sama                                                                |
+| Tes pgTAP spike pada database hasil pulihan       | 23 dari 23 lolos                                                    |
+
+Temuan: Supabase memberi hak bawaan `GRANT ALL` ke `anon`, `authenticated`, dan `service_role` untuk setiap tabel dan fungsi baru di `public`. `pg_dump` menulis GRANT yang ada, tetapi tidak menulis REVOKE terhadap hak bawaan itu, karena pembandingnya hak bawaan Postgres. Saat dipulihkan, objek dibuat ulang dengan hak bawaan Supabase sehingga REVOKE dari `anon` hilang. RLS tetap menahan baris, tetapi lapisan hak akses hilang.
+
+Perbaikan di `restore.mjs`: sebelum `schema.sql`, hak bawaan dicabut dengan `ALTER DEFAULT PRIVILEGES ... REVOKE ALL`, sehingga objek hanya menerima GRANT yang tertulis di cadangan. `schema.sql` memasang ulang hak bawaan di bagian akhir; hasilnya sama dengan sebelum pemulihan.
+
+Akibat untuk Sprint 1: setiap migrasi mencabut hak `anon` secara eksplisit, dan pgTAP memeriksa hak akses setiap tabel dan fungsi.
+
+Belum terbukti: pemulihan dari cadangan proyek cloud ke proyek cloud kosong.

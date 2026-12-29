@@ -50,11 +50,11 @@ P = Pemilik, C = Claude.
 | D5.3 | Butir 5: login salah berulang, catat batas yang berlaku (NFR-024)                                       | P    | 0,25 |                                                            |
 | D3.1 | Butir 3: hubungkan proyek kedua ke PowerSync, biarkan hanya menerima sinkronisasi lebih dari 7 hari     | P    | 0,5  |                                                            |
 | D6.1 | Butir 6: perubahan dengan nama bentrok ditolak beserta alasan, perubahan lain tetap terunggah           | C    | 1,5  |                                                            |
-| D6.2 | Butir 6: skrip `pg_dump` lewat Docker ke `backups/`                                                     | C    | 1    |                                                            |
-| D6.3 | Butir 6: pulihkan ke database kosong, bandingkan jumlah baris dan saldo per metode                      | C    | 1    |                                                            |
+| D6.2 | Butir 6: skrip `pg_dump` lewat Docker ke `backups/`                                                     | C    | 1    | Selesai 29-12                                              |
+| D6.3 | Butir 6: pulihkan ke database kosong, bandingkan jumlah baris dan saldo per metode                      | C    | 1    | Selesai 29-12; temuan hak akses diperbaiki                 |
 | D2.1 | Butir 2: cari pustaka gratis untuk grafik Excel asli di browser, offline                                | C    | 1    | Belum ada pustaka siap pakai; dua pendekatan diuji di D2.2 |
 | D2.2 | Butir 2: diagram lingkaran dan batang, buka di Excel dan LibreOffice; bila gagal, grafik sebagai gambar | C, P | 1,5  | Selesai 27-12; lolos di Excel dan LibreOffice              |
-| D7   | Catat hasil keenam butir di `docs/pembuktian-9.11.md`                                                   | C    | 0,5  | Butir 1 (sisi database) dan 2 terisi                       |
+| D7   | Catat hasil keenam butir di `docs/pembuktian-9.11.md`                                                   | C    | 0,5  | Butir 1 dan 6 (sisi database), butir 2 terisi              |
 
 ### Mutu
 
