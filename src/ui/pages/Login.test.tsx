@@ -65,10 +65,11 @@ describe('Halaman masuk (FR-002)', () => {
     const { auth, user } = await renderApp('/login')
     expect(screen.getByText(t('common.offlineBadge'))).toBeInTheDocument()
     expect(screen.getByText(t('login.offline'))).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: t('login.submit') })).toBeDisabled()
-    await user.type(screen.getByLabelText(t('auth.email')), 'a@contoh.test')
-    await user.type(screen.getByLabelText(t('auth.password')), 'kata-sandi-1{Enter}')
+    // K12: tombol tetap aktif seperti desain G2b; tombol daftar tetap mati saat offline.
+    expect(screen.getByRole('button', { name: t('login.submit') })).toBeEnabled()
+    await login(user)
     expect(auth.signIn).not.toHaveBeenCalled()
+    expect(screen.getByText(t('login.offline'))).toBeInTheDocument()
   })
 
   it('TC-FR-002-06: koneksi putus saat masuk menampilkan pesan offline', async () => {
