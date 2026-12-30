@@ -3,7 +3,6 @@
 /** @jsxFrag React.Fragment */
 import React, { useEffect, useRef, useState } from 'react'
 
-// ---------- language ----------
 type Lang = 'en' | 'id'
 let LANG: Lang = 'en'
 const t = (en: string, id: string) => (LANG === 'id' ? id : en)
@@ -136,7 +135,6 @@ function h(type: any, props: any, ...children: any[]) {
   return React.createElement(type, next, ...children.map(tr))
 }
 
-// ---------- theme ----------
 const THEME_CSS = `
 .kept-app{--bg:#F4F1E9;--card:#ffffff;--ink:#173F32;--muted:#4a5f55;--line:#d9ddd5;--soft:#ecefe8;--brand:#173F32;--on-brand:#F4F1E9;--good:#216b43;--bad:#a33a3a;--warn:#7a5600;--info:#1f5f99;--shade:rgb(23 63 50 / .45);color-scheme:light;background:var(--bg);color:var(--ink)}
 .kept-app.kept-dark{--bg:#0f1714;--card:#18231f;--ink:#e7ede9;--muted:#adbdb4;--line:#33453d;--soft:#22302a;--brand:#9fd0b6;--on-brand:#0f1714;--good:#7fd3a1;--bad:#f0a09a;--warn:#e6c36a;--info:#8fc1f0;--shade:rgb(0 0 0 / .65);color-scheme:dark}
@@ -170,7 +168,6 @@ function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: str
   return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
-// ---------- model ----------
 type Kind = 'income' | 'expense' | 'transfer'
 type Tx = { id: string; kind: Kind; date: string; time: string; item: string; pos?: string; method: string; to?: string; amount: number; admin: number; note?: string; deleted?: string }
 type Pos = { id: string; name: string; kind: 'income' | 'expense'; deleted?: string }
@@ -182,7 +179,6 @@ type Entry = { id: string; type: 'realloc' | 'alloc' | 'cover'; month: string; f
 type Data = { name: string; pos: Pos[]; methods: Method[]; tx: Tx[]; jars: Jar[]; moves: Move[]; budgets: Record<string, Record<string, number>>; entries: Entry[]; skipped: string[]; warned: string[] }
 type Change = (fn: (draft: Data) => void, message?: string) => void
 
-// Waktu contoh pada prototype.
 const TODAY = '2026-06-24'
 const NOW = '12:45'
 const MONTH = TODAY.slice(0, 7)
@@ -252,7 +248,6 @@ const seed = (name: string): Data => {
   return data
 }
 
-// ---------- dates and money ----------
 const money = (value: number) => `${value < 0 ? '-\u2060' : ''}Rp\u00a0${new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(value))}`
 const signed = (value: number) => `${value < 0 ? '' : '+'}${money(value)}`
 const parseMoney = (value = '') => Math.round((Number(value.replace(/[^0-9,-]/g, '').replace(',', '.')) || 0) * 100) / 100
@@ -281,7 +276,6 @@ const rangeOf = (period: Period) => {
   return { start: addDays(monthsBefore(TODAY, months), 1), end: TODAY }
 }
 
-// ---------- calculations ----------
 const isScheduled = (item: { date: string; time: string }) => item.date > TODAY || (item.date === TODAY && item.time > NOW)
 const counted = (data: Data) => data.tx.filter(item => !item.deleted && !isScheduled(item))
 const liveMoves = (data: Data) => data.moves.filter(move => !move.deleted).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
@@ -395,7 +389,6 @@ const jarName = (data: Data, id?: string) => { const jar = data.jars.find(item =
 const nameTaken = (list: { id: string; name: string; deleted?: string; archived?: boolean }[], name: string, self = '') =>
   list.some(item => item.id !== self && !item.deleted && !item.archived && item.name.trim().toLowerCase() === name.trim().toLowerCase())
 
-// ---------- shared UI ----------
 const PALETTE = ['#2f6b53', '#c98d2b', '#4a7fb0', '#a8574a', '#7d6aa8', '#5f9c87', '#8a7a3c', '#b0668c', '#667b72']
 
 function Modal({ title, note, onClose, onSubmit, submit, danger, children, extra }: { title: string; note?: string; onClose: () => void; onSubmit?: () => void; submit?: string; danger?: boolean; children?: React.ReactNode; extra?: React.ReactNode }) {
@@ -497,7 +490,6 @@ function TxForm({ data, change, edit, initial, onClose }: { data: Data; change: 
   </Modal>
 }
 
-// ---------- transaction rows ----------
 const KIND_COLOR = { income: 'var(--good)', expense: 'var(--bad)', transfer: 'var(--muted)' }
 const kindLabel = (kind: Kind) => (kind === 'income' ? t('Income', 'Pemasukan') : kind === 'expense' ? t('Expense', 'Pengeluaran') : 'Transfer')
 
@@ -1233,8 +1225,6 @@ function RejectedPage({ data, rejected, finish }: { data: Data; rejected: Reject
   </div>
 }
 
-
-// ---------- landing and sign-in ----------
 const formatRupiah = (value: number) => new Intl.NumberFormat('id-ID', {
   style: 'currency',
   currency: 'IDR',
@@ -1470,8 +1460,6 @@ function AuthPrototype({ onEnter, lang, onLang }: { onEnter: (name: string) => v
   )
 }
 
-
-// ---------- settings ----------
 type Sim = { online: boolean; newVersion: boolean; clockOff: boolean }
 type SettingsProps = {
   data: Data; change: Change; lang: Lang; setLang: (lang: Lang) => void; theme: string; setTheme: (theme: string) => void; policy: string; setPolicy: (policy: string) => void
@@ -1541,7 +1529,6 @@ function Settings({ data, change, lang, setLang, theme, setTheme, policy, setPol
   </div>
 }
 
-// ---------- application ----------
 const PAGES = (): [string, string, IconName][] => [
   ['home', t('Dashboard', 'Beranda'), 'home'], ['transactions', t('Transactions', 'Transaksi'), 'list'], ['charts', t('Charts', 'Diagram'), 'chart'], ['budget', 'Budget', 'wallet'],
   ['savings', t('Savings', 'Tabungan'), 'target'], ['catalog', t('Categories & methods', 'Pos & metode'), 'panel'], ['export', t('Export', 'Ekspor'), 'sync'], ['trash', t('Trash', 'Tong sampah'), 'more'],
