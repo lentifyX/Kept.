@@ -9,10 +9,10 @@ import {
   AuthHeading,
   AuthLayout,
   buttonPrimary,
-  buttonSecondary,
   Notice,
-  OfflineBadge,
   PasswordField,
+  TextField,
+  textButton,
 } from '../components'
 
 export function ResetPassword() {
@@ -59,7 +59,7 @@ export function ResetPassword() {
           <Link to="/forgot-password" className={buttonPrimary}>
             {t('reset.requestNew')}
           </Link>
-          <Link to="/login" className={buttonSecondary}>
+          <Link to="/login" className={textButton}>
             {t('forgot.backToLogin')}
           </Link>
         </div>
@@ -70,12 +70,7 @@ export function ResetPassword() {
   const passwordError = error && error !== 'password_mismatch' ? t(`validation.${error}`) : undefined
   return (
     <AuthLayout>
-      <AuthHeading title={t('reset.title')} subtitle={t('reset.subtitle')} />
-      {!online && (
-        <div className="mt-6">
-          <OfflineBadge />
-        </div>
-      )}
+      <AuthHeading title={t('reset.title')} offline={!online} subtitle={t('reset.subtitle')} />
       <form onSubmit={(e) => void submit(e)} noValidate className="mt-8 space-y-4">
         <PasswordField
           label={t('reset.newPassword')}
@@ -84,9 +79,10 @@ export function ResetPassword() {
           placeholder={t('auth.passwordPlaceholder')}
           error={passwordError}
         />
-        <PasswordField
+        <TextField
           label={t('auth.confirmPassword')}
           name="confirm"
+          type="password"
           autoComplete="new-password"
           placeholder={t('auth.confirmPlaceholder')}
           error={error === 'password_mismatch' ? t('validation.password_mismatch') : undefined}
@@ -100,11 +96,7 @@ export function ResetPassword() {
         <button type="submit" disabled={!online || pending} className={buttonPrimary}>
           {t('reset.submit')}
         </button>
-        <button
-          type="button"
-          onClick={() => void backToLogin()}
-          className="block w-full text-center text-sm font-semibold"
-        >
+        <button type="button" onClick={() => void backToLogin()} className={textButton}>
           {t('forgot.backToLogin')}
         </button>
       </form>

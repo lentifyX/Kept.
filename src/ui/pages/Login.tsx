@@ -10,7 +10,6 @@ import {
   buttonPrimary,
   buttonSecondary,
   Notice,
-  OfflineBadge,
   PasswordField,
   TextField,
 } from '../components'
@@ -46,21 +45,13 @@ export function Login() {
 
   return (
     <AuthLayout>
-      <AuthHeading title={t('login.title')} subtitle={t('login.subtitle')} />
-      {!online && (
-        <div className="mt-6">
-          <OfflineBadge />
-        </div>
-      )}
+      <AuthHeading
+        title={t(ended ? 'login.sessionEndedTitle' : 'login.title')}
+        subtitle={t(ended ? 'login.sessionEnded' : 'login.subtitle')}
+        offline={!online}
+      />
       <div className="mt-6 space-y-3 empty:hidden">
-        {ended && (
-          <>
-            <Notice tone="warning" title={t('login.sessionEndedTitle')}>
-              {t('login.sessionEnded')}
-            </Notice>
-            <Notice tone="info">{t('login.dataKept')}</Notice>
-          </>
-        )}
+        {ended && <Notice tone="info">{t('login.dataKept')}</Notice>}
         {linkInvalid && <Notice tone="warning">{t('login.linkInvalid')}</Notice>}
       </div>
       <form onSubmit={(e) => void submit(e)} noValidate className="mt-6 space-y-4">
@@ -71,13 +62,18 @@ export function Login() {
           autoComplete="email"
           placeholder={t('auth.emailPlaceholder')}
         />
-        <PasswordField label={t('auth.password')} name="password" autoComplete="current-password" />
+        <PasswordField
+          label={t('auth.password')}
+          name="password"
+          autoComplete="current-password"
+          placeholder={t('auth.passwordPlaceholder')}
+        />
         <div className="text-right">
           <Link to="/forgot-password" className="text-xs font-semibold">
             {t('login.forgot')}
           </Link>
         </div>
-        {(!online || failure === 'offline') && <Notice tone="warning">{t('login.offline')}</Notice>}
+        {(!online || failure === 'offline') && <Notice tone="error">{t('login.offline')}</Notice>}
         <FailureNotice failure={failure} />
         <button type="submit" disabled={!online || pending} className={buttonPrimary}>
           {t('login.submit')}
@@ -96,12 +92,14 @@ export function Login() {
           </>
         )}
       </form>
-      <p className="mt-6 text-center text-sm text-[#173F32]/80">
-        {t('login.noAccount')}{' '}
-        <Link to="/signup" className="font-semibold text-[#173F32]">
-          {t('login.signUpNow')}
-        </Link>
-      </p>
+      {!ended && (
+        <p className="mt-6 text-center text-sm text-[#173F32]/80">
+          {t('login.noAccount')}{' '}
+          <Link to="/signup" className="font-semibold text-[#173F32]">
+            {t('login.signUpNow')}
+          </Link>
+        </p>
+      )}
     </AuthLayout>
   )
 }

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useSession } from '../session/context'
 import { useOnline } from '../useOnline'
-import { AuthHeading, AuthLayout, buttonPrimary, buttonSecondary, OfflineBadge } from '../components'
+import { AuthHeading, AuthLayout, buttonPrimary, buttonSecondary } from '../components'
 import { ResendStatus } from './ResendStatus'
 import { useResend } from './useResend'
 
@@ -17,13 +17,8 @@ export function CheckEmail() {
 
   return (
     <AuthLayout>
-      <AuthHeading title={t('checkEmail.title')} />
+      <AuthHeading title={t('checkEmail.title')} offline={!online} />
       <p className="mt-3 text-sm leading-6 text-[#173F32]/80">{t('checkEmail.body', { email })}</p>
-      {!online && (
-        <div className="mt-6">
-          <OfflineBadge />
-        </div>
-      )}
       <div className="mt-6 space-y-3">
         <ResendStatus result={resend.result} offline={!online} />
         <Link to="/login" className={buttonPrimary}>

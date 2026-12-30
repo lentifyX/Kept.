@@ -6,6 +6,7 @@ export const buttonPrimary =
   'block w-full rounded-xl bg-[#173F32] p-3.5 text-center text-sm font-semibold text-[#F4F1E9] transition hover:shadow-lg hover:shadow-[#173F32]/15 disabled:cursor-not-allowed disabled:opacity-50'
 export const buttonSecondary =
   'block w-full rounded-xl border border-[#173F32]/30 bg-white p-3.5 text-center text-sm font-semibold transition hover:bg-[#173F32]/5 disabled:cursor-not-allowed disabled:opacity-50'
+export const textButton = 'block w-full text-center text-sm font-semibold'
 const inputClass =
   'mt-2 w-full rounded-xl border border-[#173F32]/20 bg-white p-3.5 text-sm outline-none transition placeholder:text-[#173F32]/70 focus:border-[#173F32] focus:shadow-[0_0_0_3px_rgba(23,63,50,.08)] aria-[invalid=true]:border-[#a74343]'
 
@@ -118,8 +119,8 @@ export function Notice({
 export function OfflineBadge() {
   const { t } = useTranslation()
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border border-[#a74343]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#8f3434]">
-      <span className="h-2 w-2 rounded-full bg-[#a74343]" />
+    <p className="inline-flex items-center gap-2 rounded-full bg-[#fbf0dc] px-3 py-1.5 text-xs font-semibold text-[#6e5110]">
+      <span className="h-2 w-2 rounded-full bg-[#6e5110]" />
       {t('common.offlineBadge')}
     </p>
   )
@@ -151,8 +152,12 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex items-center justify-center px-5 py-10 sm:py-12">
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-between gap-3">
-            <Link to="/" className="text-xs font-semibold text-[#173F32]/80 hover:text-[#173F32]">
-              ← {t('auth.backHome')}
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#173F32]/80 hover:text-[#173F32]"
+            >
+              <span aria-hidden="true">←</span>
+              {t('auth.backHome')}
             </Link>
             <LanguageToggle />
           </div>
@@ -167,9 +172,22 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   )
 }
 
-export function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+export function AuthHeading({
+  title,
+  subtitle,
+  offline = false,
+}: {
+  title: string
+  subtitle?: string
+  offline?: boolean
+}) {
   return (
     <>
+      {offline && (
+        <div className="mb-3">
+          <OfflineBadge />
+        </div>
+      )}
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       {subtitle && <p className="mt-2 text-sm leading-6 text-[#173F32]/80">{subtitle}</p>}
     </>

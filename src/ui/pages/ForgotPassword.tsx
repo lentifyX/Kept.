@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { validateEmail, type EmailError } from '@/domain/account'
 import { useSession } from '../session/context'
 import { useOnline } from '../useOnline'
-import { AuthHeading, AuthLayout, buttonPrimary, Notice, OfflineBadge, TextField } from '../components'
+import { AuthHeading, AuthLayout, buttonPrimary, Notice, TextField } from '../components'
 
 export function ForgotPassword() {
   const { t } = useTranslation()
@@ -30,12 +30,7 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout>
-      <AuthHeading title={t('forgot.title')} subtitle={t('forgot.subtitle')} />
-      {!online && (
-        <div className="mt-6">
-          <OfflineBadge />
-        </div>
-      )}
+      <AuthHeading title={t('forgot.title')} offline={!online} subtitle={t('forgot.subtitle')} />
       <form onSubmit={(e) => void submit(e)} noValidate className="mt-8 space-y-5">
         <TextField
           label={t('auth.email')}

@@ -5,15 +5,7 @@ import { validateSignUp, type SignUpErrors } from '@/domain/account'
 import type { AuthErrorCode } from '@/services/auth/types'
 import { useSession } from '../session/context'
 import { useOnline } from '../useOnline'
-import {
-  AuthHeading,
-  AuthLayout,
-  buttonPrimary,
-  Notice,
-  OfflineBadge,
-  PasswordField,
-  TextField,
-} from '../components'
+import { AuthHeading, AuthLayout, buttonPrimary, Notice, PasswordField, TextField } from '../components'
 
 export function SignUp() {
   const { t } = useTranslation()
@@ -48,12 +40,7 @@ export function SignUp() {
 
   return (
     <AuthLayout>
-      <AuthHeading title={t('signUp.title')} subtitle={t('signUp.subtitle')} />
-      {!online && (
-        <div className="mt-6">
-          <OfflineBadge />
-        </div>
-      )}
+      <AuthHeading title={t('signUp.title')} offline={!online} subtitle={t('signUp.subtitle')} />
       <form onSubmit={(e) => void submit(e)} noValidate className="mt-8 space-y-4">
         <TextField
           label={t('auth.name')}
@@ -77,9 +64,10 @@ export function SignUp() {
           placeholder={t('auth.passwordPlaceholder')}
           error={fieldError('password')}
         />
-        <PasswordField
+        <TextField
           label={t('auth.confirmPassword')}
           name="confirm"
+          type="password"
           autoComplete="new-password"
           placeholder={t('auth.confirmPlaceholder')}
           error={fieldError('confirm')}
