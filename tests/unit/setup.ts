@@ -3,4 +3,5 @@ import '@/i18n'
 
 afterEach(() => {
   vi.restoreAllMocks()
+  localStorage.clear()
 })

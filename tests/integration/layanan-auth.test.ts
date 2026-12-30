@@ -112,6 +112,44 @@ describe('AuthService Supabase: masuk dan keluar (FR-002)', () => {
     const segarkan = await lain.auth.refreshSession()
     expect(segarkan.error).toBeNull()
   })
+
+  it('token akses untuk PowerSync hanya ada selama sesi berjalan', async () => {
+    await akunTerverifikasi()
+    const { auth } = await masuk()
+    expect(await auth.accessToken()).toMatch(/^ey/)
+    await auth.signOut()
+    expect(await auth.accessToken()).toBeNull()
+  })
+})
+
+describe('AuthService Supabase: keluar dari semua perangkat (FR-053)', () => {
+  beforeEach(akunTerverifikasi)
+
+  it('TC-FR-053-01: sesi perangkat ini dan perangkat lain berakhir', async () => {
+    const ini = await masuk()
+    const lain = klien()
+    expect(
+      (await lain.auth.signInWithPassword({ email: EMAIL_PEMILIK, password: KATA_SANDI })).error,
+    ).toBeNull()
+
+    expect(await ini.auth.signOutEverywhere()).toBeNull()
+    expect((await ini.auth.start()).user).toBeNull()
+    expect((await lain.auth.refreshSession()).error).not.toBeNull()
+  })
+
+  it('TC-FR-053-05: tanpa koneksi tidak ada sesi yang diakhiri', async () => {
+    let putus = false
+    const auth = createSupabaseAuthService(
+      klien((...args) => (putus ? Promise.reject(new TypeError('Failed to fetch')) : fetch(...args))),
+      { redirectBase: ALAMAT_APLIKASI },
+    )
+    expect(await auth.signIn(EMAIL_PEMILIK, KATA_SANDI)).toHaveProperty('user')
+    putus = true
+    expect(await auth.signOutEverywhere()).toBe('offline')
+    putus = false
+    expect((await auth.start()).user).not.toBeNull()
+    expect(sql(`select count(*) from auth.sessions`)).toBe('1')
+  })
 })
 
 describe('AuthService Supabase: kata sandi (FR-003)', () => {

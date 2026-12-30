@@ -26,9 +26,10 @@ export const EMAIL_PEMILIK = 'pemilik@contoh.test'
 export const NAMA = 'Pemilik Uji'
 export const KATA_SANDI = 'kata-sandi-uji-1'
 
-export function klien(): SupabaseClient {
+export function klien(fetchKlien: typeof fetch = fetch): SupabaseClient {
   return createClient(API_URL, KUNCI_PUBLIK, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: fetchKlien },
   })
 }
 

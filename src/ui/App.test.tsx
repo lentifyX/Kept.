@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, screen, waitFor } from '@testing-library/react'
 import i18n from '@/i18n'
 import { renderApp } from '../../tests/unit/renderApp'
 import { FakeAuth, FakeLocalDatabase, USER_A, USER_B } from '../../tests/unit/fakes'
@@ -109,6 +109,26 @@ describe('Sesi (FR-002, FR-053)', () => {
     expect(screen.queryByRole('link', { name: t('login.signUpNow') })).not.toBeInTheDocument()
   })
 
+  it('G3: sesi yang berakhir saat aplikasi tertutup tetap ditandai setelah dimuat ulang', async () => {
+    await renderApp('/app', { auth: signedIn() })
+    await screen.findByText(greeting(USER_A.name))
+    cleanup()
+    await renderApp('/app')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('login.sessionEndedTitle') }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(t('login.dataKept'))).toBeInTheDocument()
+  })
+
+  it('setelah logout, muat ulang menampilkan halaman masuk biasa', async () => {
+    const app = await renderApp('/app', { auth: signedIn() })
+    await screen.findByText(greeting(USER_A.name))
+    await logout(app)
+    cleanup()
+    await renderApp('/app')
+    expect(await screen.findByRole('heading', { level: 1, name: t('login.title') })).toBeInTheDocument()
+  })
+
   it('TC-FR-002-16: akun B tidak melihat data A, dan data A utuh saat A masuk lagi', async () => {
     const db = new FakeLocalDatabase()
     const app = await renderApp('/app', { auth: signedIn(), db })
@@ -147,5 +167,80 @@ describe('Sesi (FR-002, FR-053)', () => {
     await screen.findByText(greeting(USER_A.name))
     act(() => app.auth.emit({ ...USER_A }))
     expect(app.db.open).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Unduhan pertama (FR-002 KP 5, 15)', () => {
+  async function submitLogin(app: Awaited<ReturnType<typeof renderApp>>, user = USER_A) {
+    app.auth.signIn.mockResolvedValueOnce({ user })
+    await app.user.type(await screen.findByLabelText(t('auth.email')), user.email)
+    await app.user.type(screen.getByLabelText(t('auth.password')), 'kata-sandi-1')
+    await app.user.click(screen.getByRole('button', { name: t('login.submit') }))
+  }
+
+  function waitingDb() {
+    const db = new FakeLocalDatabase()
+    db.autoSync = false
+    return db
+  }
+
+  it('TC-FR-002-05: login pertama di perangkat ini menampilkan progres unduhan', async () => {
+    const db = waitingDb()
+    const app = await renderApp('/login', { db })
+    await submitLogin(app)
+    expect(await screen.findByRole('heading', { level: 1, name: t('firstSync.title') })).toBeInTheDocument()
+    const bar = screen.getByRole('progressbar', { name: t('firstSync.downloading') })
+    expect(bar).toHaveAttribute('aria-valuenow', '0')
+    act(() => db.setProgress(0.64))
+    expect(bar).toHaveAttribute('aria-valuenow', '64')
+    expect(screen.getByText('64%')).toBeInTheDocument()
+  })
+
+  it('TC-FR-002-15: aplikasi baru dapat dipakai setelah unduhan selesai', async () => {
+    const db = waitingDb()
+    await renderApp('/app', { auth: signedIn(), db })
+    await screen.findByRole('heading', { level: 1, name: t('firstSync.title') })
+    expect(screen.queryByText(greeting(USER_A.name))).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t('home.logout') })).not.toBeInTheDocument()
+    act(() => db.finishSync())
+    expect(await screen.findByText(greeting(USER_A.name))).toBeInTheDocument()
+  })
+
+  it('perangkat yang sudah pernah mengunduh langsung membuka aplikasi', async () => {
+    const db = waitingDb()
+    db.markSynced(USER_A.id)
+    await renderApp('/app', { auth: signedIn(), db })
+    expect(await screen.findByText(greeting(USER_A.name))).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: t('firstSync.title') })).not.toBeInTheDocument()
+  })
+
+  it('kejadian sesi yang datang saat database dibuka tidak menampilkan unduhan di perangkat yang sudah sinkron', async () => {
+    const db = waitingDb()
+    db.markSynced(USER_A.id)
+    let lanjut!: () => void
+    const tertahan = new Promise<void>((selesai) => (lanjut = selesai))
+    const buka = db.open.getMockImplementation()!
+    db.open.mockImplementationOnce(async (id: string) => {
+      await tertahan
+      await buka(id)
+    })
+    const app = await renderApp('/login', { db })
+    await submitLogin(app)
+    act(() => app.auth.emit(USER_A))
+    expect(screen.queryByRole('heading', { name: t('firstSync.title') })).not.toBeInTheDocument()
+    await act(async () => lanjut())
+    expect(await screen.findByText(greeting(USER_A.name))).toBeInTheDocument()
+  })
+
+  it('akun lain di browser yang sama menunggu unduhan datanya sendiri (FR-002 KP 16)', async () => {
+    const db = waitingDb()
+    db.markSynced(USER_A.id)
+    const app = await renderApp('/app', { auth: signedIn(), db })
+    await screen.findByText(greeting(USER_A.name))
+    act(() => app.auth.emit(null))
+    await screen.findByText(t('login.sessionEnded'))
+    await submitLogin(app, USER_B)
+    expect(await screen.findByRole('heading', { level: 1, name: t('firstSync.title') })).toBeInTheDocument()
+    expect(db.current).toBe(USER_B.id)
   })
 })
