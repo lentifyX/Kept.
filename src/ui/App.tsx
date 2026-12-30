@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 
-// Kerangka sementara. Layar dibuat mengikuti prototype/ dan Figma.
 export function App() {
   const { t } = useTranslation()
   return (

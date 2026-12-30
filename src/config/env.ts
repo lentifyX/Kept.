@@ -6,10 +6,7 @@ export type AppEnv = {
 
 type RawEnv = Partial<Record<keyof ImportMetaEnv, string | undefined>>
 
-/**
- * Membaca konfigurasi layanan. Mengembalikan null bila belum diisi
- * (akun layanan belum dibuat), dan menolak kunci rahasia (NFR-047).
- */
+/** null bila belum diisi (akun layanan belum dibuat); kunci rahasia ditolak (NFR-047). */
 export function readEnv(raw: RawEnv = import.meta.env): AppEnv | null {
   const supabaseUrl = raw.VITE_SUPABASE_URL?.trim()
   const supabasePublishableKey = raw.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
