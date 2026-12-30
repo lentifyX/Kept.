@@ -1,5 +1,3 @@
-// Level 2: Supabase Auth lokal dengan hook pendaftaran, konfigurasi supabase/config.jsonc, dan Mailpit.
-// FR-001, FR-002, FR-003, FR-053, NFR-048.
 import type { AuthError } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -24,7 +22,6 @@ function daftar(email: string, data: Record<string, unknown> = { nama: NAMA }, p
   return klien().auth.signUp({ email, password, options: { data } })
 }
 
-/** Akun Pemilik terverifikasi tanpa lewat tautan (dipakai bila verifikasi bukan yang dites). */
 async function akunTerverifikasi() {
   const { error } = await daftar(EMAIL_PEMILIK)
   expect(error).toBeNull()

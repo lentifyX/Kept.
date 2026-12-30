@@ -1,13 +1,10 @@
--- Fondasi skema: hak bawaan tertutup (F-14), skema privat, dan RLS di setiap tabel (NFR-046).
 begin;
 select plan(14);
 
--- Skema privat untuk fungsi dan konfigurasi server, tertutup bagi klien.
 select has_schema('privat', 'skema privat ada');
 select ok(not has_schema_privilege('anon', 'privat', 'usage'), 'anon tidak bisa memakai skema privat');
 select ok(not has_schema_privilege('authenticated', 'privat', 'usage'), 'authenticated tidak bisa memakai skema privat');
 
--- Penjaga baris umum untuk tabel tersinkron.
 select has_function('privat', 'jaga_baris_baru', 'fungsi penjaga baris baru ada');
 select has_function('privat', 'jaga_perubahan', 'fungsi penjaga perubahan ada');
 
@@ -23,7 +20,6 @@ select ok(not has_function_privilege('authenticated', 'public.uji_hak_bawaan_fn(
 drop function public.uji_hak_bawaan_fn();
 drop table public.uji_hak_bawaan;
 
--- TC-NFR-046-01: setiap tabel di public memakai RLS dengan kebijakan untuk pemilik, anon tanpa hak.
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity),

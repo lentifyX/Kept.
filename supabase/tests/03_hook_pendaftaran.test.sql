@@ -1,9 +1,6 @@
--- Hook Before User Created (FR-001, NFR-048): hanya email Pemilik, nama 1 sampai 50 karakter, satu akun,
--- dan satu respons untuk semua penolakan.
 begin;
 select plan(26);
 
--- Keadaan awal yang pasti: tanpa akun, email Pemilik uji di konfigurasi (bukan email asli).
 delete from auth.users;
 
 select has_table('privat', 'konfigurasi', 'tabel privat.konfigurasi ada');
@@ -23,7 +20,6 @@ create function pg_temp.tolak() returns jsonb language sql as $$
   select '{"error":{"http_code":403,"message":"signup_rejected"}}'::jsonb
 $$;
 
--- Diterima.
 select is(pg_temp.daftar('pemilik@contoh.test'), '{}'::jsonb,
   'TC-FR-001-01: email Pemilik dengan nama, belum ada akun: diterima');
 select is(pg_temp.daftar('  Pemilik@Contoh.TEST '), '{}'::jsonb,
@@ -31,7 +27,6 @@ select is(pg_temp.daftar('  Pemilik@Contoh.TEST '), '{}'::jsonb,
 select is(pg_temp.daftar('pemilik@contoh.test', jsonb_build_object('nama', repeat('n', 50))), '{}'::jsonb,
   'nama tepat 50 karakter: diterima');
 
--- Ditolak, semuanya dengan respons yang sama (TC-FR-001-12).
 select is(pg_temp.daftar('orang.lain@contoh.test'), pg_temp.tolak(),
   'TC-FR-001-08: email selain email Pemilik ditolak');
 select is(pg_temp.daftar('pemilik@contoh.test.id'), pg_temp.tolak(),
@@ -44,7 +39,6 @@ select is(pg_temp.daftar('pemilik@contoh.test', '{"nama":"   "}'), pg_temp.tolak
 select is(pg_temp.daftar('pemilik@contoh.test', jsonb_build_object('nama', repeat('n', 51))), pg_temp.tolak(),
   'TC-FR-001-13: nama 51 karakter ditolak');
 
--- Satu akun (NFR-048).
 insert into auth.users (id, email, created_at, email_confirmed_at)
 values ('00000000-0000-0000-0000-0000000000a1', 'lama@contoh.test', now() - interval '30 days', now() - interval '30 days');
 select is(pg_temp.daftar('pemilik@contoh.test'), pg_temp.tolak(),
@@ -67,13 +61,11 @@ update auth.users set confirmation_sent_at = null;
 select is(pg_temp.daftar('pemilik@contoh.test'), '{}'::jsonb,
   'TC-FR-001-09: akun lama tanpa email verifikasi juga tidak menghalangi');
 
--- Penolakan sebelum dan sesudah akun ada tetap sama.
 update auth.users set email_confirmed_at = now();
 select is(pg_temp.daftar('orang.lain@contoh.test', '{}'), pg_temp.tolak(),
   'TC-FR-001-12: beberapa alasan sekaligus: respons tetap sama');
 delete from auth.users;
 
--- Tanpa email Pemilik di konfigurasi, semua pendaftaran ditolak.
 delete from privat.konfigurasi where kunci = 'email_pemilik';
 select is(pg_temp.daftar('pemilik@contoh.test'), pg_temp.tolak(),
   'konfigurasi kosong: email apa pun ditolak');
@@ -81,7 +73,6 @@ insert into privat.konfigurasi (kunci, nilai) values ('email_pemilik', '   ');
 select is(pg_temp.daftar('pemilik@contoh.test'), pg_temp.tolak(),
   'email Pemilik kosong di konfigurasi: ditolak');
 
--- Hak akses: hanya layanan Auth yang memanggil hook dan membaca konfigurasi.
 select ok(has_function_privilege('supabase_auth_admin', 'privat.sebelum_pengguna_dibuat(jsonb)', 'execute'),
   'supabase_auth_admin boleh menjalankan hook');
 select ok(has_schema_privilege('supabase_auth_admin', 'privat', 'usage'),
