@@ -1,0 +1,12 @@
+# Sync Streams Kept (BE7, NFR-046): setiap akun hanya menerima barisnya sendiri.
+# Dipasang Pemilik di PowerSync (instance Development dan Production), menu Sync Streams, menggantikan aturan spike.
+# Client Auth: JWKS URI Supabase dan JWT Audience `authenticated`; tanpa audience semua klien ditolak 401.
+# Koneksi database: role `powersync_role` dan publikasi `powersync` dari supabase/migrations.
+config:
+  edition: 3
+
+streams:
+  pengaturan_akun:
+    auto_subscribe: true
+    # PowerSync butuh kolom id; kunci utama tabel ini akun_id (SRS 6.3).
+    query: SELECT akun_id AS id, bahasa, tema, hapus_otomatis_tong_sampah_hari, dibuat_pada, diubah_pada, versi FROM pengaturan_akun WHERE akun_id = auth.user_id()
