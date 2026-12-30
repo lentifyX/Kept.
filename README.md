@@ -32,6 +32,7 @@ Aplikasi terbuka di http://localhost:5173. Aplikasi tetap berjalan tanpa isi `.e
 | `npm test` / `npm run test:watch`     | Tes unit (Vitest)                                       |
 | `npm run test:coverage`               | Tes unit dengan batas cakupan                           |
 | `npm run test:db`                     | Tes database dan RLS (pgTAP, butuh Supabase lokal)      |
+| `npm run test:integration`            | Tes Auth dan email lokal (mengosongkan akun lokal)      |
 | `npm run test:e2e`                    | Tes browser (Playwright: Chrome, Edge, Firefox, 360 px) |
 | `npm run test:all`                    | Semua tes berurutan                                     |
 | `npm run db:start` / `db:stop`        | Supabase lokal di Docker                                |
@@ -49,7 +50,7 @@ src/services   antarmuka layanan luar
 src/ui         komponen React
 src/i18n       teks Inggris dan Indonesia
 supabase/      konfigurasi, migrasi, dan tes database
-tests/         tes unit, e2e, dan data uji sintetis
+tests/         tes unit, integrasi, e2e, dan data uji sintetis
 docs/adr/      catatan keputusan arsitektur
 prototype/     prototipe antarmuka (acuan desain, data simulasi)
 ```
