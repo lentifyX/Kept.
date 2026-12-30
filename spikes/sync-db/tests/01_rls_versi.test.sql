@@ -8,7 +8,6 @@ insert into auth.users (id, email) values
 insert into public.spike_catatan (id, akun_id, nama, metode, nominal) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Makan', 'tunai', 50000);
 
--- Sebagai B.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
 
@@ -32,7 +31,6 @@ select is(
   'RPC menolak perubahan B pada data A'
 );
 
--- Sebagai A.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 
 select is((select nominal from public.spike_catatan)::numeric, 50000::numeric, 'data A tetap utuh setelah percobaan B');
@@ -47,7 +45,6 @@ select throws_ok(
   'P0001', 'pemilik_tidak_boleh_diubah', 'pemilik tidak bisa dipindahkan'
 );
 
--- Tanpa login.
 set local role anon;
 select throws_ok($$select * from public.spike_catatan$$, '42501', null, 'anon tidak punya akses');
 

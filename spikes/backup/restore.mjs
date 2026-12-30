@@ -14,7 +14,6 @@ const dir = process.argv[2] ?? join(backups, readdirSync(backups).sort().at(-1))
 const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'))
 console.log('cadangan:', dir)
 
-// 1. Database kosong: hanya migrasi di supabase/migrations.
 execFileSync(process.execPath, [cli, 'db', 'reset'], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] })
 const kosong = psql(
   `select to_regclass('public.spike_catatan') is null and (select count(*) from auth.users) = 0`,
@@ -22,7 +21,7 @@ const kosong = psql(
 console.log('database kosong setelah reset:', kosong === 't')
 if (kosong !== 't') process.exit(1)
 
-// 2. Pulihkan dalam satu transaksi; trigger dimatikan selama data dimuat.
+// Satu transaksi; trigger dimatikan selama data dimuat.
 const input = [
   readFileSync(join(dir, 'roles.sql'), 'utf8'),
   // pg_dump tidak menulis REVOKE terhadap hak bawaan Supabase (GRANT ALL ke anon dan
@@ -56,7 +55,6 @@ execFileSync(
   { input, stdio: ['pipe', 'ignore', 'pipe'], maxBuffer: 256 * 1024 * 1024 },
 )
 
-// 3. Bandingkan.
 const sesudah = snapshot()
 const kunci = Object.keys(sesudah)
 const beda = kunci.filter((k) => JSON.stringify(sesudah[k]) !== JSON.stringify(manifest[k]))

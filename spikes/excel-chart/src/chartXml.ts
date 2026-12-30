@@ -87,7 +87,6 @@ function anchorXml(spec: ChartSpec, i: number) {
   )
 }
 
-/** Menambahkan grafik ke lembar pertama (xl/worksheets/sheet1.xml). */
 export async function addCharts(xlsx: ArrayBuffer | Uint8Array, charts: ChartSpec[]): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(xlsx)
   const sheetPath = 'xl/worksheets/sheet1.xml'

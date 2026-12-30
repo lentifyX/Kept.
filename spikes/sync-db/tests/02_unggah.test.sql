@@ -7,7 +7,6 @@ insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 
--- Buat data.
 select is(
   public.spike_unggah('PUT', '20000000-0000-0000-0000-000000000001', null, '{"nama":"Makan","metode":"tunai","nominal":"50000"}'),
   '{"status":"ok","versi":1}'::jsonb,
@@ -69,7 +68,6 @@ select is(
 );
 select is((select count(*) from public.spike_catatan)::int, 2, 'hanya perubahan yang valid tersimpan');
 
--- Hapus.
 select is(
   public.spike_unggah('DELETE', '20000000-0000-0000-0000-000000000001', 2, null) ->> 'status',
   'konflik',
