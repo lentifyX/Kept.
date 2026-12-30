@@ -1,6 +1,112 @@
 {
   "app": {
     "name": "Kept",
-    "tagline": "Personal finance tracker that works offline."
+    "brandTagline": "Your money, kept clear.",
+    "footer": "Kept · Personal Finance Tracker"
+  },
+  "language": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
+  "common": {
+    "offlineBadge": "Offline · no internet connection",
+    "show": "Show",
+    "hide": "Hide",
+    "unknown": "Something went wrong. Try again."
+  },
+  "auth": {
+    "backHome": "Back to home",
+    "quote": "“Financial clarity starts with one small note.”",
+    "quoteSub": "Save, understand, and plan your money.",
+    "name": "Full name",
+    "namePlaceholder": "Full name",
+    "email": "Email",
+    "emailPlaceholder": "name@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPassword": "Confirm password",
+    "confirmPlaceholder": "Repeat password"
+  },
+  "validation": {
+    "name_required": "Name is required.",
+    "name_too_long": "Name can be at most 50 characters.",
+    "email_invalid": "Enter a valid email address.",
+    "password_too_short": "Password must be at least 8 characters.",
+    "password_too_long": "Password is too long: at most 72 bytes. Accented letters and emoji count as more than 1 byte.",
+    "password_mismatch": "Passwords do not match.",
+    "credentials_required": "Email and password are required."
+  },
+  "landing": {
+    "badge": "Personal finance, made clearer",
+    "title": "Manage your money calmly and with direction.",
+    "subtitle": "Record transactions, set budgets, track savings, and understand your financial habits in one place.",
+    "start": "Get started →",
+    "haveAccount": "I already have an account",
+    "login": "Log in",
+    "signUp": "Create account",
+    "offline": "Works offline",
+    "devices": "Laptop & phone",
+    "noAds": "No ads"
+  },
+  "signUp": {
+    "title": "Create a Kept account",
+    "subtitle": "Start managing your money with more direction.",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "login": "Log in",
+    "rejected": "Sign-up could not be processed. If you already have an account, log in instead.",
+    "offline": "Creating an account needs the internet. Connect to the internet, then try again."
+  },
+  "checkEmail": {
+    "title": "Check your email",
+    "body": "We sent a verification link to {{email}}. The link is valid for 1 hour and can only be used once. Your account can be used after it is verified.",
+    "resend": "Resend email",
+    "resent": "Verification email sent again.",
+    "rateLimited": "Wait a moment before sending again.",
+    "offline": "Sending email needs the internet.",
+    "toLogin": "Go to login"
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Log in to continue to your Kept dashboard.",
+    "forgot": "Forgot password?",
+    "submit": "Log in",
+    "noAccount": "Don't have an account?",
+    "signUpNow": "Sign up now",
+    "invalidCredentials": "Incorrect email or password.",
+    "notConfirmed": "This email has not been verified. Open the link in your email (valid for 1 hour), then log in again. Accounts not verified within 24 hours are deleted automatically.",
+    "resendVerification": "Resend verification email",
+    "rateLimited": "Too many login attempts from this network. Wait a few minutes, then try again. Your account is not locked.",
+    "offline": "The first login on this device needs the internet to download your data. Connect to the internet, then try again.",
+    "sessionEndedTitle": "Session ended",
+    "sessionEnded": "The session on this device has ended, for example because you logged out of all devices or changed your password. Log in again to open your data.",
+    "dataKept": "Data on this device has not been deleted. Changes that have not synced stay safe and are sent after you log in again with the same account.",
+    "linkInvalid": "This verification link is no longer valid because it is over 1 hour old or has been used. Log in with your email and password to resend the verification email."
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "subtitle": "Enter your email to receive a reset link.",
+    "submit": "Send reset link",
+    "sent": "If this email is registered, a reset link has been sent and is valid for 1 hour.",
+    "offline": "Sending a reset link needs the internet.",
+    "backToLogin": "Back to login"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "subtitle": "Create a new password for your Kept account.",
+    "newPassword": "New password",
+    "note": "After saving, sessions on other devices end and those devices need to log in again.",
+    "submit": "Save password",
+    "samePassword": "The new password must be different from the old one.",
+    "offline": "Saving a new password needs the internet.",
+    "expiredTitle": "Link is no longer valid",
+    "expiredInfo": "Password reset links are valid for 1 hour and can only be used once.",
+    "expiredBody": "This link is over 1 hour old or has already been used. Request a new link on the Forgot password page.",
+    "requestNew": "Request a new link"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "logout": "Log out",
+    "passwordChanged": "Password changed. Other devices need to log in again."
   }
 }

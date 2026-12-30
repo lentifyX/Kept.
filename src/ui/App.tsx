@@ -1,12 +1,25 @@
-import { useTranslation } from 'react-i18next'
+import { useState, type ReactNode } from 'react'
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import type { AuthService } from '@/services/auth/types'
+import type { LocalDatabase } from '@/services/localDatabase/types'
+import { SessionProvider } from './session/SessionProvider'
+import { routes } from './routes'
 
-export function App() {
-  const { t } = useTranslation()
+type Services = { auth: AuthService; db: LocalDatabase }
+
+export function AppProviders({ auth, db, children }: Services & { children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-2 p-6 text-center">
-      <img src="/kept-logo.png" alt="" width={74} height={80} />
-      <h1 className="text-2xl font-semibold">{t('app.name')}</h1>
-      <p className="text-neutral-600">{t('app.tagline')}</p>
-    </main>
+    <SessionProvider auth={auth} db={db}>
+      {children}
+    </SessionProvider>
+  )
+}
+
+export function App({ auth, db }: Services) {
+  const [router] = useState(() => createBrowserRouter(routes))
+  return (
+    <AppProviders auth={auth} db={db}>
+      <RouterProvider router={router} />
+    </AppProviders>
   )
 }

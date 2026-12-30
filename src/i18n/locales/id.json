@@ -1,6 +1,112 @@
 {
   "app": {
     "name": "Kept",
-    "tagline": "Pencatat keuangan pribadi yang tetap jalan saat offline."
+    "brandTagline": "Your money, kept clear.",
+    "footer": "Kept · Personal Finance Tracker"
+  },
+  "language": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
+  "common": {
+    "offlineBadge": "Offline · tidak ada koneksi internet",
+    "show": "Tampilkan",
+    "hide": "Sembunyikan",
+    "unknown": "Terjadi kesalahan. Coba lagi."
+  },
+  "auth": {
+    "backHome": "Kembali ke halaman utama",
+    "quote": "“Kejelasan finansial dimulai dari satu catatan kecil.”",
+    "quoteSub": "Simpan, pahami, dan rencanakan uangmu.",
+    "name": "Nama lengkap",
+    "namePlaceholder": "Nama lengkap",
+    "email": "Email",
+    "emailPlaceholder": "nama@email.com",
+    "password": "Kata sandi",
+    "passwordPlaceholder": "Minimal 8 karakter",
+    "confirmPassword": "Konfirmasi kata sandi",
+    "confirmPlaceholder": "Ulangi kata sandi"
+  },
+  "validation": {
+    "name_required": "Nama wajib diisi.",
+    "name_too_long": "Nama paling banyak 50 karakter.",
+    "email_invalid": "Format email tidak valid.",
+    "password_too_short": "Kata sandi minimal 8 karakter.",
+    "password_too_long": "Kata sandi terlalu panjang: paling banyak 72 byte. Huruf beraksen dan emoji dihitung lebih dari 1 byte.",
+    "password_mismatch": "Konfirmasi kata sandi tidak sesuai.",
+    "credentials_required": "Email dan kata sandi wajib diisi."
+  },
+  "landing": {
+    "badge": "Keuangan pribadi, lebih jernih",
+    "title": "Kelola uangmu dengan tenang dan terarah.",
+    "subtitle": "Catat transaksi, atur budget, pantau tabungan, dan pahami kebiasaan finansialmu dalam satu tempat.",
+    "start": "Mulai sekarang →",
+    "haveAccount": "Saya sudah punya akun",
+    "login": "Masuk",
+    "signUp": "Buat akun",
+    "offline": "Berfungsi offline",
+    "devices": "Laptop & ponsel",
+    "noAds": "Tanpa iklan"
+  },
+  "signUp": {
+    "title": "Buat akun Kept",
+    "subtitle": "Mulai kelola keuanganmu dengan lebih terarah.",
+    "submit": "Buat akun",
+    "haveAccount": "Sudah punya akun?",
+    "login": "Masuk",
+    "rejected": "Pendaftaran tidak dapat diproses. Jika sudah punya akun, silakan masuk.",
+    "offline": "Pendaftaran membutuhkan internet. Sambungkan internet, lalu coba lagi."
+  },
+  "checkEmail": {
+    "title": "Periksa email kamu",
+    "body": "Kami mengirim tautan verifikasi ke {{email}}. Tautan berlaku 1 jam dan hanya bisa dipakai sekali. Akun baru dapat dipakai setelah diverifikasi.",
+    "resend": "Kirim ulang email",
+    "resent": "Email verifikasi dikirim ulang.",
+    "rateLimited": "Tunggu sebentar sebelum mengirim ulang.",
+    "offline": "Mengirim email membutuhkan internet.",
+    "toLogin": "Ke halaman masuk"
+  },
+  "login": {
+    "title": "Selamat datang kembali",
+    "subtitle": "Masuk untuk melanjutkan ke dashboard Kept.",
+    "forgot": "Lupa kata sandi?",
+    "submit": "Masuk",
+    "noAccount": "Belum punya akun?",
+    "signUpNow": "Daftar sekarang",
+    "invalidCredentials": "Email atau kata sandi salah.",
+    "notConfirmed": "Email ini belum diverifikasi. Buka tautan di emailmu (berlaku 1 jam), lalu masuk lagi. Akun yang tidak diverifikasi dalam 24 jam dihapus otomatis.",
+    "resendVerification": "Kirim ulang email verifikasi",
+    "rateLimited": "Terlalu banyak percobaan masuk dari jaringan ini. Tunggu beberapa menit, lalu coba lagi. Akunmu tidak dikunci.",
+    "offline": "Login pertama di perangkat ini membutuhkan internet untuk mengunduh datamu. Sambungkan internet, lalu coba lagi.",
+    "sessionEndedTitle": "Sesi berakhir",
+    "sessionEnded": "Sesi di perangkat ini sudah diakhiri, misalnya karena keluar dari semua perangkat atau kata sandi diganti. Masuk lagi untuk membuka datamu.",
+    "dataKept": "Data di perangkat ini tidak dihapus. Perubahan yang belum tersinkron tetap aman dan dikirim setelah kamu masuk lagi dengan akun yang sama.",
+    "linkInvalid": "Tautan verifikasi sudah tidak berlaku karena lewat 1 jam atau sudah dipakai. Masuk dengan email dan kata sandimu untuk mengirim ulang email verifikasi."
+  },
+  "forgot": {
+    "title": "Lupa kata sandi",
+    "subtitle": "Masukkan email untuk menerima tautan reset.",
+    "submit": "Kirim tautan reset",
+    "sent": "Jika email ini terdaftar, tautan reset sudah dikirim dan berlaku 1 jam.",
+    "offline": "Mengirim tautan reset membutuhkan internet.",
+    "backToLogin": "Kembali ke login"
+  },
+  "reset": {
+    "title": "Atur kata sandi baru",
+    "subtitle": "Buat kata sandi baru untuk akun Kept kamu.",
+    "newPassword": "Kata sandi baru",
+    "note": "Setelah disimpan, sesi di perangkat lain diakhiri dan perangkat itu perlu masuk lagi.",
+    "submit": "Simpan kata sandi",
+    "samePassword": "Kata sandi baru harus berbeda dari yang lama.",
+    "offline": "Menyimpan kata sandi baru membutuhkan internet.",
+    "expiredTitle": "Tautan sudah tidak berlaku",
+    "expiredInfo": "Tautan atur ulang kata sandi berlaku 1 jam dan hanya bisa dipakai sekali.",
+    "expiredBody": "Tautan ini sudah lewat 1 jam atau sudah dipakai. Minta tautan baru lewat halaman Lupa kata sandi.",
+    "requestNew": "Minta tautan baru"
+  },
+  "home": {
+    "greeting": "Halo, {{name}}",
+    "logout": "Keluar",
+    "passwordChanged": "Kata sandi berhasil diganti. Perangkat lain perlu masuk lagi."
   }
 }

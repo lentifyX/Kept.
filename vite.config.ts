@@ -28,7 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,wasm}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,wasm,woff2}'],
         // Berkas WASM SQLite lebih besar dari batas bawaan 2 MB.
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
       },

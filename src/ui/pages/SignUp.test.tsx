@@ -62,7 +62,7 @@ describe('Halaman daftar (FR-001)', () => {
     expect(auth.signUp).not.toHaveBeenCalled()
   })
 
-  it('K7: kata sandi lebih dari 72 karakter ditolak sebelum dikirim', async () => {
+  it('K7: kata sandi lebih dari 72 byte ditolak sebelum dikirim', async () => {
     const { auth, user } = await renderApp('/signup')
     await fill(user, { password: 'a'.repeat(73) })
     await user.click(submit())
