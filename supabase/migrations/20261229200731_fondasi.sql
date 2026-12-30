@@ -1,9 +1,5 @@
--- Fondasi skema Kept.
--- 1. Hak bawaan Supabase di skema public dicabut. Setiap tabel dan fungsi memberi hak secara
---    eksplisit, sehingga pemulihan cadangan tidak membuka akses anon lagi (temuan F-14).
--- 2. Skema privat untuk fungsi dan konfigurasi server; tidak terbuka bagi klien.
--- 3. Penjaga baris untuk semua tabel tersinkron (atribut umum SRS 6.1): versi mulai 1 dan naik
---    tepat satu tiap perubahan, pemilik tidak berubah, waktu perubahan diisi server.
+-- Hak bawaan Supabase di public dicabut agar pemulihan cadangan tidak membuka akses anon lagi (F-14);
+-- setiap tabel dan fungsi memberi hak secara eksplisit.
 
 alter default privileges for role postgres in schema public
   revoke all on tables from anon, authenticated, service_role;
@@ -18,8 +14,7 @@ alter default privileges for role postgres
 create schema privat;
 revoke all on schema privat from public, anon, authenticated, service_role;
 
--- Baris baru: versi harus 1; diubah_pada diisi server. dibuat_pada memakai waktu dari perangkat
--- bila dikirim, karena data bisa dibuat saat offline.
+-- dibuat_pada memakai waktu perangkat bila dikirim, karena data bisa dibuat saat offline.
 create function privat.jaga_baris_baru()
 returns trigger
 language plpgsql
@@ -34,7 +29,6 @@ begin
 end;
 $$;
 
--- Perubahan: versi naik tepat satu, pemilik tetap, dibuat_pada tetap, diubah_pada diisi server.
 create function privat.jaga_perubahan()
 returns trigger
 language plpgsql

@@ -1,5 +1,4 @@
--- Akun yang belum terverifikasi dihapus server setelah 24 jam (FR-001). Dijalankan pg_cron setiap jam,
--- sehingga akun terhapus antara 24 dan 25 jam setelah email verifikasi terakhir.
+-- FR-001. Jadwal setiap jam, jadi akun terhapus antara 24 dan 25 jam setelah email verifikasi terakhir.
 
 create extension if not exists pg_cron with schema pg_catalog;
 
@@ -11,7 +10,7 @@ as $$
 declare
   v_jumlah integer;
 begin
-  -- Batasnya sama dengan hook pendaftaran: email verifikasi terakhir, atau waktu dibuat bila tidak ada.
+  -- Batas sama dengan hook pendaftaran (K6).
   delete from auth.users
   where email_confirmed_at is null
     and coalesce(confirmation_sent_at, created_at) < now() - interval '24 hours';

@@ -1,6 +1,5 @@
--- Pengaturan akun (SRS 6.1): bahasa, tema, dan hapus otomatis tong sampah, tersinkron antar perangkat.
--- Satu baris per akun, kunci utamanya akun_id (ERD SRS 6.3). Pengaturan perangkat (diagram terakhir,
--- Last updated) hanya disimpan di perangkat.
+-- Kunci utama akun_id (ERD SRS 6.3). Pengaturan per perangkat (diagram terakhir, Last updated)
+-- hanya disimpan di perangkat.
 
 create table public.pengaturan_akun (
   akun_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
@@ -16,7 +15,6 @@ comment on table public.pengaturan_akun is 'Pengaturan akun yang tersinkron (SRS
 
 alter table public.pengaturan_akun enable row level security;
 
--- Klien hanya membaca, membuat, dan mengubah pengaturannya sendiri. Baris terhapus bersama akun.
 grant select, insert, update on public.pengaturan_akun to authenticated;
 
 create policy pengaturan_akun_milik_sendiri on public.pengaturan_akun

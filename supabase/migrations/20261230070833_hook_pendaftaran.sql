@@ -1,9 +1,4 @@
--- Hook Before User Created (FR-001, NFR-048). Dipasang di supabase/config.jsonc (auth.hook.before_user_created).
---
--- Email Pemilik tidak ditulis di repositori. Di cloud diisi langsung di database:
---   insert into privat.konfigurasi (kunci, nilai) values ('email_pemilik', '<email>')
---   on conflict (kunci) do update set nilai = excluded.nilai;
--- Di lokal diisi supabase/seed.sql dengan email uji.
+-- Email Pemilik tidak masuk repositori: di cloud diisi langsung di privat.konfigurasi, di lokal lewat seed.sql.
 
 create table privat.konfigurasi (
   kunci text primary key,
@@ -34,8 +29,7 @@ begin
   if char_length(v_nama) not between 1 and 50 then
     return v_tolak;
   end if;
-  -- Satu akun. Akun belum terverifikasi yang email verifikasi terakhirnya lebih dari 24 jam lalu
-  -- tidak menghalangi (KP 9); aturan yang sama dipakai privat.hapus_akun_belum_terverifikasi.
+  -- Batas 24 jam sama dengan privat.hapus_akun_belum_terverifikasi (KP 9).
   if exists (
     select 1 from auth.users
     where deleted_at is null
