@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:db": "supabase test db",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "test:all": "node scripts/test-all.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",

@@ -1,5 +1,5 @@
-// Menjalankan semua tes berurutan sesuai SRS 9.8: Level 1, tes database, lalu tes browser.
-// Tes database butuh Supabase lokal (`npm run db:start`, Docker Desktop menyala).
+// Menjalankan semua tes berurutan sesuai SRS 9.8: Level 1, tes database dan integrasi, lalu tes browser.
+// Tes database dan integrasi butuh Supabase lokal (`npm run db:start`, Docker Desktop menyala).
 import { spawnSync } from 'node:child_process'
 
 const steps = [
@@ -7,6 +7,7 @@ const steps = [
   ['Lint', 'npm run lint'],
   ['Unit (Level 1)', 'npm run test:coverage'],
   ['Database dan RLS (Level 2)', 'npm run test:db'],
+  ['Integrasi Auth (Level 2)', 'npm run test:integration'],
   ['Browser (Level 3)', 'npm run test:e2e'],
 ]
 
@@ -15,7 +16,7 @@ for (const [name, command] of steps) {
   const result = spawnSync(command, { stdio: 'inherit', shell: true })
   if (result.status !== 0) {
     console.error(`\nGagal di langkah "${name}".`)
-    if (name.startsWith('Database')) {
+    if (name.startsWith('Database') || name.startsWith('Integrasi')) {
       console.error('Pastikan Docker Desktop menyala dan Supabase lokal berjalan: npm run db:start')
     }
     process.exit(result.status ?? 1)
