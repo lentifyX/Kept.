@@ -33,6 +33,7 @@
     "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "@fontsource/poppins": "^6.0.0",
     "@journeyapps/wa-sqlite": "^2.0.11",
     "@powersync/react": "^2.3.1",
     "@powersync/web": "^2.7.2",
@@ -40,7 +41,8 @@
     "i18next": "^27.2.17",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.5"
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
