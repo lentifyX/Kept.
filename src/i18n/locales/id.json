@@ -12,7 +12,8 @@
     "offlineBadge": "Offline · tidak ada koneksi internet",
     "show": "Tampilkan",
     "hide": "Sembunyikan",
-    "unknown": "Terjadi kesalahan. Coba lagi."
+    "unknown": "Terjadi kesalahan. Coba lagi.",
+    "cancel": "Batal"
   },
   "auth": {
     "backHome": "Kembali ke halaman utama",
@@ -107,6 +108,24 @@
   "home": {
     "greeting": "Halo, {{name}}",
     "logout": "Keluar",
-    "passwordChanged": "Kata sandi berhasil diganti. Perangkat lain perlu masuk lagi."
+    "passwordChanged": "Kata sandi berhasil diganti. Perangkat lain perlu masuk lagi.",
+    "settings": "Pengaturan"
+  },
+  "firstSync": {
+    "title": "Menyiapkan data kamu",
+    "body": "Ini login pertama di perangkat ini. Kept mengunduh seluruh datamu dulu sebelum bisa dipakai.",
+    "downloading": "Mengunduh data…",
+    "opensAutomatically": "Kept terbuka otomatis setelah unduhan selesai, lalu tetap bisa dipakai saat offline.",
+    "keepOpen": "Tetap buka tab ini dan pastikan internet tersambung sampai unduhan selesai."
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "account": "Akun",
+    "logoutEverywhere": "Keluar dari semua perangkat",
+    "needsInternet": "Perlu koneksi internet.",
+    "logoutEverywhereTitle": "Keluar dari semua perangkat?",
+    "logoutEverywhereBody": "Perangkat lain kehilangan akses paling lambat 1 jam. Perangkat hilang yang tidak pernah online tidak bisa dijangkau.",
+    "logoutEverywhereConfirm": "Keluar di semua",
+    "logoutEverywhereOffline": "Keluar dari semua perangkat membutuhkan internet. Belum ada sesi yang diakhiri."
   }
 }

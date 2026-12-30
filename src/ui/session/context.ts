@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { AuthErrorCode, AuthLink, AuthService, User } from '@/services/auth/types'
+import type { SyncState } from '@/services/localDatabase/types'
 
 export type Session = {
   ready: boolean
@@ -8,9 +9,13 @@ export type Session = {
   link: AuthLink
   /** Sesi diakhiri dari luar, bukan lewat logout (FR-053). */
   ended: boolean
+  /** Logout sedang berjalan; halaman tetap sampai data lokal terhapus. */
+  leaving: boolean
+  sync: SyncState
   auth: AuthService
   signIn(email: string, password: string): Promise<AuthErrorCode | null>
   logout(): Promise<void>
+  logoutEverywhere(): Promise<AuthErrorCode | null>
   consumeLink(): void
 }
 

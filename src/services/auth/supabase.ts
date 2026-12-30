@@ -83,6 +83,18 @@ export function createSupabaseAuthService(
     async signOut() {
       await client.auth.signOut({ scope: 'local' })
     },
+
+    async signOutEverywhere() {
+      const { error } = await client.auth.signOut({ scope: 'global' })
+      if (!error) return null
+      if (isAuthRetryableFetchError(error)) return 'offline'
+      return error.status === 429 ? 'rate_limited' : 'unknown'
+    },
+
+    async accessToken() {
+      const { data } = await client.auth.getSession()
+      return data.session?.access_token ?? null
+    },
   }
 }
 

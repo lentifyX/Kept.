@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router'
+import { FirstSync } from './pages/FirstSync'
 import { useSession } from './session/context'
 
 export function WhenReady() {
@@ -10,5 +11,9 @@ export function PublicOnly() {
 }
 
 export function RequireUser() {
-  return useSession().user ? <Outlet /> : <Navigate to="/login" replace />
+  const { user, sync, leaving } = useSession()
+  if (!user) return <Navigate to="/login" replace />
+  // FR-002 KP 15: login pertama di perangkat ini menunggu unduhan selesai.
+  if (!sync.synced && !leaving) return <FirstSync progress={sync.progress} />
+  return <Outlet />
 }

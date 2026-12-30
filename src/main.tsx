@@ -26,8 +26,13 @@ const auth = env
     })
   : unconfiguredAuth
 
+const db = createPowerSyncLocalDatabase({
+  endpoint: env?.powersyncUrl ?? '',
+  token: () => auth.accessToken(),
+})
+
 createRoot(root).render(
   <StrictMode>
-    <App auth={auth} db={createPowerSyncLocalDatabase()} />
+    <App auth={auth} db={db} />
   </StrictMode>,
 )

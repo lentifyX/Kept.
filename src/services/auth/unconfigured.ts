@@ -10,4 +10,6 @@ export const unconfiguredAuth: AuthService = {
   requestPasswordReset: async () => 'unknown',
   updatePassword: async () => 'unknown',
   signOut: async () => {},
+  signOutEverywhere: async () => 'unknown',
+  accessToken: async () => null,
 }

@@ -12,7 +12,8 @@
     "offlineBadge": "Offline · no internet connection",
     "show": "Show",
     "hide": "Hide",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "cancel": "Cancel"
   },
   "auth": {
     "backHome": "Back to home",
@@ -107,6 +108,24 @@
   "home": {
     "greeting": "Hello, {{name}}",
     "logout": "Log out",
-    "passwordChanged": "Password changed. Other devices need to log in again."
+    "passwordChanged": "Password changed. Other devices need to log in again.",
+    "settings": "Settings"
+  },
+  "firstSync": {
+    "title": "Setting up your data",
+    "body": "This is the first login on this device. Kept downloads all your data before it can be used.",
+    "downloading": "Downloading data…",
+    "opensAutomatically": "Kept opens automatically when the download finishes, and then works offline too.",
+    "keepOpen": "Keep this tab open and stay connected until the download finishes."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "logoutEverywhere": "Log out of all devices",
+    "needsInternet": "Needs a connection.",
+    "logoutEverywhereTitle": "Log out of all devices?",
+    "logoutEverywhereBody": "Other devices lose access within 1 hour. A lost device that never goes online cannot be reached.",
+    "logoutEverywhereConfirm": "Log out everywhere",
+    "logoutEverywhereOffline": "Logging out of all devices needs a connection. No session was ended."
   }
 }

@@ -29,6 +29,10 @@ export interface AuthService {
   signIn(email: string, password: string): Promise<SignInResult>
   requestPasswordReset(email: string): Promise<AuthErrorCode | null>
   updatePassword(password: string): Promise<AuthErrorCode | null>
-  /** Hanya perangkat ini (FR-002); keluar dari semua perangkat ada di FR-053. */
+  /** Hanya perangkat ini (FR-002). */
   signOut(): Promise<void>
+  /** FR-053: mencabut semua sesi akun; butuh internet. */
+  signOutEverywhere(): Promise<AuthErrorCode | null>
+  /** Token sesi untuk PowerSync; null bila tidak ada sesi. */
+  accessToken(): Promise<string | null>
 }

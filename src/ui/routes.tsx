@@ -6,6 +6,7 @@ import { Home } from './pages/Home'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { ResetPassword } from './pages/ResetPassword'
+import { Settings } from './pages/Settings'
 import { SignUp } from './pages/SignUp'
 
 export const routes: RouteObject[] = [
@@ -23,7 +24,13 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: '/reset-password', element: <ResetPassword /> },
-      { element: <RequireUser />, children: [{ path: '/app', element: <Home /> }] },
+      {
+        element: <RequireUser />,
+        children: [
+          { path: '/app', element: <Home /> },
+          { path: '/app/settings', element: <Settings /> },
+        ],
+      },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

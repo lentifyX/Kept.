@@ -1,6 +1,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useSession } from './session/context'
 
 export const buttonPrimary =
   'block w-full rounded-xl bg-[#173F32] p-3.5 text-center text-sm font-semibold text-[#F4F1E9] transition hover:shadow-lg hover:shadow-[#173F32]/15 disabled:cursor-not-allowed disabled:opacity-50'
@@ -169,6 +170,33 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </main>
     </div>
+  )
+}
+
+export function AppHeader({ showLogout = true }: { showLogout?: boolean }) {
+  const { t } = useTranslation()
+  const { logout } = useSession()
+  return (
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-5">
+      <Link to="/app" className="flex items-center gap-3">
+        <Logo className="h-10 w-10" />
+        <b>{t('app.name')}</b>
+      </Link>
+      <nav className="flex items-center gap-2">
+        <Link to="/app/settings" className="rounded-xl px-3 py-2.5 text-sm font-semibold">
+          {t('home.settings')}
+        </Link>
+        {showLogout && (
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="rounded-xl border border-[#173F32]/30 px-4 py-2.5 text-sm font-semibold"
+          >
+            {t('home.logout')}
+          </button>
+        )}
+      </nav>
+    </header>
   )
 }
 
