@@ -99,6 +99,16 @@ describe('Sesi (FR-002, FR-053)', () => {
     expect(app.db.stores.get(USER_A.id)).toEqual(['transaksi A'])
   })
 
+  it('G3: halaman sesi berakhir berjudul Sesi berakhir tanpa tautan daftar', async () => {
+    const app = await renderApp('/app', { auth: signedIn() })
+    await screen.findByText(greeting(USER_A.name))
+    act(() => app.auth.emit(null))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('login.sessionEndedTitle') }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: t('login.signUpNow') })).not.toBeInTheDocument()
+  })
+
   it('TC-FR-002-16: akun B tidak melihat data A, dan data A utuh saat A masuk lagi', async () => {
     const db = new FakeLocalDatabase()
     const app = await renderApp('/app', { auth: signedIn(), db })
