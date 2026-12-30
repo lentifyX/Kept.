@@ -1,5 +1,4 @@
-// Menjalankan semua tes berurutan sesuai SRS 9.8: Level 1, tes database dan integrasi, lalu tes browser.
-// Tes database dan integrasi butuh Supabase lokal (`npm run db:start`, Docker Desktop menyala).
+// Urutan sesuai SRS 9.8.
 import { spawnSync } from 'node:child_process'
 
 const steps = [

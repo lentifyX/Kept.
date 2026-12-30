@@ -15,8 +15,6 @@ backups/
 *.dump
 kept-export-*.json
 
-
-# hasil build dan alat
 dev-dist/
 *.tsbuildinfo
 *.local
