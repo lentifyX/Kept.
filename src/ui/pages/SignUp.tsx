@@ -72,7 +72,7 @@ export function SignUp() {
           placeholder={t('auth.confirmPlaceholder')}
           error={fieldError('confirm')}
         />
-        {(!online || failure === 'offline') && <Notice tone="warning">{t('signUp.offline')}</Notice>}
+        {(!online || failure === 'offline') && <Notice tone="error">{t('signUp.offline')}</Notice>}
         {failure && failure !== 'offline' && <Notice tone="error">{t('signUp.rejected')}</Notice>}
         <button type="submit" disabled={!online || pending} className={buttonPrimary}>
           {t('signUp.submit')}

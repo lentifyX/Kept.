@@ -88,7 +88,7 @@ export function ResetPassword() {
           error={error === 'password_mismatch' ? t('validation.password_mismatch') : undefined}
         />
         <Notice tone="info">{t('reset.note')}</Notice>
-        {(!online || failure === 'offline') && <Notice tone="warning">{t('reset.offline')}</Notice>}
+        {(!online || failure === 'offline') && <Notice tone="error">{t('reset.offline')}</Notice>}
         {failure === 'same_password' && <Notice tone="error">{t('reset.samePassword')}</Notice>}
         {failure && failure !== 'offline' && failure !== 'same_password' && (
           <Notice tone="error">{t('common.unknown')}</Notice>

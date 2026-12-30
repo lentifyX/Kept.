@@ -40,7 +40,7 @@ export function ForgotPassword() {
           placeholder={t('auth.emailPlaceholder')}
           error={error ? t(`validation.${error}`) : undefined}
         />
-        {(!online || result === 'offline') && <Notice tone="warning">{t('forgot.offline')}</Notice>}
+        {(!online || result === 'offline') && <Notice tone="error">{t('forgot.offline')}</Notice>}
         {result === 'sent' && <Notice tone="success">{t('forgot.sent')}</Notice>}
         <button type="submit" disabled={!online || pending} className={buttonPrimary}>
           {t('forgot.submit')}

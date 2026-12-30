@@ -75,7 +75,7 @@ export function Login() {
         </div>
         {(!online || failure === 'offline') && <Notice tone="error">{t('login.offline')}</Notice>}
         <FailureNotice failure={failure} />
-        <button type="submit" disabled={!online || pending} className={buttonPrimary}>
+        <button type="submit" disabled={pending} className={buttonPrimary}>
           {t('login.submit')}
         </button>
         {failure === 'email_not_confirmed' && (
